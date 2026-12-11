@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 import type_lookup from "../data/all_types.json";
 
 class Type extends Component {

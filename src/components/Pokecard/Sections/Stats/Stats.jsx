@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 
 class Stats extends Component {
     constructor(props) {
@@ -41,15 +41,7 @@ class Stats extends Component {
 
     getStrength() {
         let { stats } = this.props;
-        let strength = 0;
-
-        if (stats) {
-            strength = 0;
-            stats = stats.map((entry) => {
-                strength += entry.base_stat;
-                return entry;
-            })
-        }
+        const strength = stats ? stats.reduce((sum, entry) => sum + entry.base_stat, 0) : 0;
 
         return strength ? strength : '?';
     }

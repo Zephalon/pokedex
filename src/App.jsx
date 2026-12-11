@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 
 import './App.scss';
 import pokemon_list from "./data/species.json";

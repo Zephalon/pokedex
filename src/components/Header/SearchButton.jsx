@@ -1,5 +1,5 @@
-import React, { Component } from 'react';
-import { ReactComponent as Icon } from '../../svg/search.svg';
+import { Component } from 'react';
+import Icon from '../../svg/search.svg?react';
 
 class SearchButton extends Component {
   constructor(props) {

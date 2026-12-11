@@ -1,6 +1,6 @@
 # Pokédex
 
-A simple Pokédex for kids made with React.js. It shows for all species:
+A simple Pokédex for kids made with React and Vite. It shows for all species:
 - Name
 - Types
 - Sprite & Artwork
@@ -18,7 +18,9 @@ The interface is currently only available in german but can easily be modified.
 Here's a [preview](https://pokedex.addictivity.de).
 
 ## Installation
-    npm i
+Requires Node.js 20.19 or newer.
+
+    npm ci
 
 ## Scraping
 
@@ -41,5 +43,8 @@ Of course you can add images from other sources - just make sure you add them ac
 
 ## Development & Building
 
-    npm start
-    npm run build
+    npm start        # dev server on http://localhost:3000
+    npm run build    # production build into build/
+    npm run preview  # serve the production build locally
+    npm test         # run tests with Vitest
+    npm run lint     # lint with ESLint

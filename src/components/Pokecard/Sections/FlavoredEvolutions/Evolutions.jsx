@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 import EvolutionItem from "./EvolutionItem";
 import pokemon_list from "../../../../data/species.json";
 

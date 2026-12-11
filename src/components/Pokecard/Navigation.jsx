@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 import species_list from "../../data/species.json";
 
 class Navigation extends Component {

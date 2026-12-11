@@ -39,11 +39,11 @@
     @each $color-key, $color-value in settings.$type_colors {
         &[title="#{$color-key}"] {
             background-color: #{$color-value};
-            border-color: darken($color-value, 50%);
-            color: darken($color-value, 50%);
+            border-color: settings.shade($color-value, 50%);
+            color: settings.shade($color-value, 50%);
 
             & .tag {
-                background-color: darken($color-value, 50%);
+                background-color: settings.shade($color-value, 50%);
             }
         }
     }

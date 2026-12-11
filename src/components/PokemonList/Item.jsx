@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 import PokemonTitle from "../PokemonTitle";
 import Star from "../Star";
 

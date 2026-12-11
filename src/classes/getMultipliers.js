@@ -15,11 +15,11 @@ export default function getMultipliers(types) {
         };
 
         // set defense and attack
-        for (const [attr_id, attr_value] of Object.entries(multipliers)) {
+        for (const attr_id of Object.keys(multipliers)) {
             let dmg_source = attr_id === 'defense' ? 'from' : 'to';
 
             // setup: everything to 1
-            for (const [at_id, at_value] of Object.entries(all_types)) {
+            for (const at_id of Object.keys(all_types)) {
                 if (multipliers[attr_id][at_id] === undefined) multipliers[attr_id][at_id] = 1;
             }
 
@@ -32,8 +32,6 @@ export default function getMultipliers(types) {
             };
         }
     });
-
-    console.log(multipliers);
 
     return multipliers;
 }

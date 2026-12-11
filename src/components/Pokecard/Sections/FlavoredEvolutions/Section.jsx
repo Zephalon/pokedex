@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 import Text from "./Text";
 import Evolutions from "./Evolutions";
 

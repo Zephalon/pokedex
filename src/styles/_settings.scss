@@ -1,3 +1,12 @@
+@use 'sass:color';
+@use 'sass:math';
+
+// Drop-in replacement for the deprecated darken(): clamps lightness at 0% like the original
+@function shade($color, $amount) {
+    $lightness: color.channel($color, 'lightness', $space: hsl);
+    @return color.change($color, $lightness: math.max($lightness - $amount, 0%), $space: hsl);
+}
+
 // colors
 $color-light: #F2E2C4;
 $color-dark: #261D11;

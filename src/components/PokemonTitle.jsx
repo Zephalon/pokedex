@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 import Type from "./PokemonType";
 
 class PokemonTitle extends Component {
@@ -7,7 +7,7 @@ class PokemonTitle extends Component {
         this.state = {};
     }
     render() {
-        let { id, name, types } = this.props;
+        let { name, types } = this.props;
 
         return (
             <div className="pokemon-title">

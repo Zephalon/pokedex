@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 import getMultipliers from "../../../../classes/getMultipliers";
 import Type from "../../../PokemonType";
 import CodeBook from "../../../../classes/CodeBook";
@@ -43,15 +43,13 @@ class Weakness extends Component {
     }
 
     render() {
-        let { weaknesses } = this.state; 
-
-        console.log(weaknesses);
+        let { weaknesses } = this.state;
 
         return (
             <div className="weaknesses">
                 <div className="types">
                     { weaknesses.map((weakness) =>
-                            <Type unique={weakness.type} type={weakness.type} tag={'×' + weakness.multiplier} />
+                            <Type key={weakness.type} unique={weakness.type} type={weakness.type} tag={'×' + weakness.multiplier} />
                     )}
                 </div>
             </div>

@@ -1,5 +1,5 @@
-import React, { Component } from 'react';
-import { ReactComponent as Icon } from '../../svg/star.svg';
+import { Component } from 'react';
+import Icon from '../../svg/star.svg?react';
 
 class StarButton extends Component {
   constructor(props) {

@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 import StarButton from "./Header/StarButton";
 import SearchButton from "./Header/SearchButton";
 import Logo from "./Header/Logo";
