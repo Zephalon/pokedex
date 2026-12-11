@@ -11,6 +11,7 @@
     }
 
     .container {
+        max-width: var(--list_width);
         display: flex;
         flex-wrap: nowrap;
         align-items: center;

@@ -24,5 +24,12 @@ yarn-error.log*
 
 /public/pokemon_icons/*.png
 /public/pokemon_artwork/*.png
+/public/pokemon_artwork/*.webp
 
 deploy.js
+
+# python
+/scraper/.venv
+__pycache__
+
+.deploy

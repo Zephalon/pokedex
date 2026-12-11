@@ -1,3 +1,12 @@
+// Holo light follows --posx / --posy instead of the static center
+@mixin follow-light {
+    background-position: center, 0% var(--posy), var(--posx) var(--posy), var(--posx) var(--posy);
+
+    &::after {
+        background-position: center, 0% var(--posy), calc( var(--posx) + 40% * -1) calc( var(--posy) * -1), var(--posx) var(--posy);
+    }
+}
+
 :root {
     --space: 100px;
     --angle: 133deg;
@@ -53,10 +62,6 @@
     }
 
     &-animated {
-        background-position: center, 0% var(--posy), var(--posx) var(--posy), var(--posx) var(--posy);
-
-        &::after {
-            background-position: center, 0% var(--posy), calc( var(--posx) + 40% * -1) calc( var(--posy) * -1), var(--posx) var(--posy);
-        }
+        @include follow-light;
     }
 }

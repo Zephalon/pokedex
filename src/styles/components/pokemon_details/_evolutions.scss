@@ -34,6 +34,9 @@
     justify-content: center;
 
     &.loading, &.unknown {
+        align-content: center;
+        align-items: center;
+
         > .warning {
             background-color: settings.$color-active;
             padding: 0.2em 0.5em;

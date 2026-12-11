@@ -10,7 +10,8 @@
     overflow-x: hidden;
     position: relative;
     display: grid;
-    grid-area: 1/1; 
+    grid-area: 1/1;
+    grid-template-columns: 100%; // keep the list from growing to its max-content width
 
     &::-webkit-scrollbar {
         width: 1em;
@@ -24,7 +25,19 @@
         background-color: settings.$color-light;
     }
 
+    .container {
+        max-width: var(--list_width);
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+        align-content: start;
+        gap: 1.25rem;
+        list-style: none;
+        margin-top: 0;
+        margin-bottom: 0;
+    }
+
     .pokemon-list-empty {
+        grid-column: 1 / -1;
         background-color: settings.$color-light;
         border-radius: 0.25em;
         transition: all 0.25s ease-in-out;

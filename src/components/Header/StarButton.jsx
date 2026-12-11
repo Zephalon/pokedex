@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import Icon from '../../svg/star.svg?react';
+import buttonProps from '../../classes/buttonProps';
 
 class StarButton extends Component {
   constructor(props) {
@@ -21,7 +22,7 @@ class StarButton extends Component {
     let { active } = this.state;
 
     return (
-        <div className={'star option ' + (active ? 'active' : 'inactive')} onClick={this.toggleStarred.bind(this)}>
+        <div className={'star option ' + (active ? 'active' : 'inactive')} {...buttonProps(this.toggleStarred.bind(this), 'Nur Favoriten anzeigen', { 'aria-pressed': active })}>
             <Icon />
         </div>
     );

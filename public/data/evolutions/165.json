@@ -1,1 +1,1 @@
-{"baby_trigger_item": null, "chain": {"evolution_details": [], "evolves_to": [], "is_baby": false, "species": {"name": "spinda", "url": "https://pokeapi.co/api/v2/pokemon-species/327/"}}, "id": 165}
+{"id": 165, "baby_trigger_item": null, "chain": {"is_baby": false, "species": {"name": "spinda", "url": "https://pokeapi.co/api/v2/pokemon-species/327/"}, "evolution_details": [], "evolves_to": []}}

@@ -1,4 +1,4 @@
-import { Component } from 'react';
+import { Component, createRef } from 'react';
 import species_list from "../data/species.json";
 import Artwork from "./Pokecard/Artwork";
 import PokemonTitle from "./PokemonTitle";
@@ -14,6 +14,12 @@ class Pokecard extends Component {
             ready: false
         };
         this.last_species = null;
+        this.container = createRef();
+    }
+
+    componentDidMount() {
+        // move the focus into the card, the page behind it is inert
+        this.container.current?.focus();
     }
 
     componentDidUpdate(prev_props) {
@@ -56,13 +62,13 @@ class Pokecard extends Component {
         if (!species) return (<div>Unknown species.</div>);
 
         return (
-            <div id="pokecard-container">
+            <div id="pokecard-container" ref={this.container} tabIndex={-1} role="dialog" aria-modal="true" aria-label={species.name}>
                 <div id="pokecard" className={'type type-' + species.types[0] + ' ' + state_class}>
                     <div className="content-wrapper">
                         <div className='visual'>
                             <PokemonTitle id={id} name={species.name} types={species.types} />
                             <Star id={id} />
-                            <Artwork slug={species.slug} artwork_url={'pokemon_artwork/' + id + '.png'} />
+                            <Artwork id={id} slug={species.slug} name={species.name} />
                         </div>
                         <div className="pokecard-content">
                             <div className="track">

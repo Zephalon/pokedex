@@ -29,7 +29,7 @@ class Header extends Component {
     let { show_search_bar } = this.state;
 
     return (
-      <div id="header" key={this.props.id}>
+      <div id="header" key={this.props.id} inert={this.props.inert}>
         <div className="top-bar">
           <div className="container">
             <Logo />

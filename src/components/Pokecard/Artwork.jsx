@@ -1,59 +1,39 @@
 import { Component } from 'react';
+import { artworkUrl, spriteUrl, preloadArtwork, artworkStatus } from '../../classes/assets';
 
+// Shows the (already cached) sprite right away and swaps in the artwork once it is decoded
 class Artwork extends Component {
-    constructor(props) {
-        super(props);
-        this.state = {
-            artwork_preloaded: false,
-            image_unavailable: false
-        };
+    state = { loaded_id: null };
+
+    componentDidMount() {
+        // reset: StrictMode unmounts and remounts the same instance
+        this.unmounted = false;
+        this.load();
     }
 
     componentDidUpdate(prev_props) {
-        if (prev_props.artwork_url !== this.props.artwork_url) {
-            this.setState((state, props) => {
-                return {
-                    artwork_preloaded: false
-                };
-            });
-            this.preloadArtwork(this.props.artwork_url);
-        }
+        if (prev_props.id !== this.props.id) this.load();
     }
 
-    async componentDidMount() {
-        this.preloadArtwork(this.props.artwork_url);
+    componentWillUnmount() {
+        this.unmounted = true;
     }
 
-    async preloadArtwork(url) {
-        let img = new Image();
-        // show artwork image
-        img.onload = () => {
-            this.setState((state, props) => {
-                return {
-                    artwork_preloaded: true
-                };
-            });
-        }
-        // show fallback image (sprite)
-        img.onerror = () => {
-            this.setState((state, props) => {
-                return {
-                    image_unavailable: true,
-                    artwork_preloaded: true
-                };
-            });
-        }
-        img.src = url;
+    load() {
+        const { id } = this.props;
+        preloadArtwork(id).then(() => {
+            if (!this.unmounted && this.props.id === id) this.setState({ loaded_id: id });
+        });
     }
 
     render() {
-        let { image_unavailable, artwork_preloaded } = this.state;
-        let { artwork_url, slug } = this.props;
-        if (image_unavailable) artwork_url = 'pokemon_sprites/' + slug + '.png';
+        const { id, slug, name } = this.props;
+        const status = artworkStatus(id);
+        const show_artwork = status === true;
 
         return (
-            <div className={'artwork ' + (artwork_preloaded ? 'loaded' : 'loading')}>
-                <img src={artwork_preloaded ? artwork_url : 'loading.png'} alt="Artwork" loading="lazy" />
+            <div className={'artwork ' + (status === undefined ? 'loading' : 'loaded') + (show_artwork ? '' : ' sprite')}>
+                <img src={show_artwork ? artworkUrl(id) : spriteUrl(slug)} alt={name} />
             </div>
         )
     }

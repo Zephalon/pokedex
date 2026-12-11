@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import Icon from '../../svg/search.svg?react';
+import buttonProps from '../../classes/buttonProps';
 
 class SearchButton extends Component {
   constructor(props) {
@@ -21,7 +22,7 @@ class SearchButton extends Component {
     let { active } = this.state;
 
     return (
-        <div className={'search option ' + (active ? 'active' : 'inactive')} onClick={this.toggleSearchBar.bind(this)}>
+        <div className={'search option ' + (active ? 'active' : 'inactive')} {...buttonProps(this.toggleSearchBar.bind(this), 'Suche', { 'aria-expanded': active })}>
             <Icon />
         </div>
     );

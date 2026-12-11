@@ -15,6 +15,9 @@
     "deploy": "vite build && node deploy"
   },
   "dependencies": {
+    "@fontsource/titillium-web": "^5.3.1",
+    "@fontsource/ubuntu-mono": "^5.3.1",
+    "@fontsource/vt323": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

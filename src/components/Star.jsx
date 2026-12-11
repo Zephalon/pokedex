@@ -1,75 +1,49 @@
 import { Component } from 'react';
 import Icon from '../svg/star.svg?react';
+import buttonProps from '../classes/buttonProps';
+import { isStarred, setStarred } from '../classes/pokemonData';
 
 class Star extends Component {
     constructor(props) {
         super(props);
         this.state = {
-            starred: false
+            starred: isStarred(props.id)
         };
+        this.sync = this.sync.bind(this);
+        this.toggleStarred = this.toggleStarred.bind(this);
     }
 
     componentDidMount() {
-        this.getLocalstorage();
-        window.addEventListener(`update-starred-${this.props.id}`, this.getLocalstorage.bind(this));
+        this.listen(this.props.id);
     }
 
     componentDidUpdate(prev_props) {
         if (this.props.id !== prev_props.id) {
-            this.setState((state, props) => {
-                return {
-                    starred: false
-                };
-            }, () => {this.getLocalstorage()});
+            this.unlisten(prev_props.id);
+            this.listen(this.props.id);
         }
     }
 
-    getLocalstorage() {
-        try {
-            let result = JSON.parse(window.localStorage.getItem('pokemon-data'));
-            if (result && result[this.props.id] && result[this.props.id].starred !== undefined) {
-                this.setState((state, props) => {
-                    return {
-                        starred: result[this.props.id].starred
-                    };
-                });
-            }
-        } catch (ex) {
-            // dont care
-        }
+    componentWillUnmount() {
+        this.unlisten(this.props.id);
+    }
+
+    listen(id) {
+        window.addEventListener(`update-starred-${id}`, this.sync);
+        this.sync();
+    }
+
+    unlisten(id) {
+        window.removeEventListener(`update-starred-${id}`, this.sync);
+    }
+
+    sync() {
+        const starred = isStarred(this.props.id);
+        if (starred !== this.state.starred) this.setState({ starred });
     }
 
     toggleStarred(e) {
-        let { id } = this.props;
-        let pokemon_data = [];
-        let new_state = !this.state.starred;
-
-        try {
-            pokemon_data = JSON.parse(window.localStorage.getItem('pokemon-data'));
-        } catch (ex) {
-            // dont care
-        }
-        
-        if (!pokemon_data) pokemon_data = [];
-
-        if (pokemon_data[id]) {
-            pokemon_data[id].starred = new_state;
-        } else {
-            pokemon_data[id] = {
-                starred: new_state
-            }
-        }
-
-        window.localStorage.setItem('pokemon-data', JSON.stringify(pokemon_data));
-        
-        this.setState((state, props) => {
-            return {
-                starred: new_state,
-            };
-        });
-
-        window.dispatchEvent(new Event(`update-starred-${id}`));
-        window.dispatchEvent(new Event('update-localstorage'));
+        setStarred(this.props.id, !this.state.starred);
         e.stopPropagation();
     }
 
@@ -77,7 +51,10 @@ class Star extends Component {
         let { starred } = this.state;
 
         return (
-            <div className={'star ' + (starred ? 'starred' : '')} onClick={this.toggleStarred.bind(this)}>
+            <div className={'star ' + (starred ? 'starred' : '')} {...buttonProps(this.toggleStarred, 'Favorit', {
+                'aria-pressed': starred,
+                tabIndex: this.props.focusable === false ? -1 : 0
+            })}>
                 <Icon />
             </div>
         )

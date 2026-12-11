@@ -1,36 +1,34 @@
 import { Component } from 'react';
 import species_list from "../data/species.json";
 import PokemonList from "./PokemonList";
+import { getPokemonData } from "../classes/pokemonData";
 
 class Pokedex extends Component {
   constructor(props) {
     super(props);
+    // read synchronously, so the list is not rendered empty first
+    const pokemon_data = getPokemonData();
     this.state = {
-      pokemon_list: [],
-      pokemon_data: []
+      pokemon_list: this.mergePokemonData(pokemon_data),
+      pokemon_data
     };
+    this.getLocalstorage = this.getLocalstorage.bind(this);
   }
 
   componentDidMount() {
-    this.getLocalstorage();
+    window.addEventListener('update-localstorage', this.getLocalstorage);
+  }
 
-    window.addEventListener('update-localstorage', this.getLocalstorage.bind(this));
+  componentWillUnmount() {
+    window.removeEventListener('update-localstorage', this.getLocalstorage);
   }
 
   getLocalstorage() {
-    let result = false;
+    const result = getPokemonData();
 
-    try {
-      result = JSON.parse(window.localStorage.getItem('pokemon-data'));
-    } catch (ex) {
-      // dont care
-    }
-
-    this.setState((state, props) => {
-      return {
-        pokemon_data: result ?? [],
-        pokemon_list: this.mergePokemonData(result)
-      };
+    this.setState({
+      pokemon_data: result,
+      pokemon_list: this.mergePokemonData(result)
     });
   }
   
@@ -55,7 +53,7 @@ class Pokedex extends Component {
 
   render() {
     return (
-      <div id="pokedex" key={this.props.id}>
+      <div id="pokedex" key={this.props.id} inert={this.props.inert}>
         <PokemonList key="pokemon-list" pokemon={this.filterSpecies()} />
       </div >
     );

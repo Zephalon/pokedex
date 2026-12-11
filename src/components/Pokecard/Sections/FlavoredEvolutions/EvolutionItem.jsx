@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import { spriteUrl } from '../../../../classes/assets';
 
 class EvolutionItem extends Component {
     constructor(props) {
@@ -37,7 +38,7 @@ class EvolutionItem extends Component {
                         <span>{trigger}</span>
                     </div>
                     <div className="icon">
-                        <img src={'pokemon_sprites/' + species.slug + '.png'} alt={'Icon ' + species.name} loading="lazy" />
+                        <img src={spriteUrl(species.slug)} alt={'Icon ' + species.name} loading="lazy" />
                         <div className={'icon-background type type-' + species.types.join('-')}></div>
                     </div>
                     <div className="name">

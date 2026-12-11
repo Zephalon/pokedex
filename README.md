@@ -24,22 +24,15 @@ Requires Node.js 20.19 or newer.
 
 ## Scraping
 
-### Data & Sprites
+This project uses the free data from [PokeAPI](https://pokeapi.co), which is cached and transformed with a Python script. The basic dataset and all sprites (up to Gen 9) are already included in the repository. If you need to update or modify the database you can always re-scrape the API:
 
-This project uses the free data from Pokeapi.co which is cached and transformed with a Python script. The basic dataset and all sprites (up to GEN8) are already included in the repository. If you need to update or modify the database you can always re-scrape the API with Python.
-
+    brew install webp   # provides cwebp for the artwork conversion
     cd scraper
+    python3 -m venv .venv && source .venv/bin/activate
+    pip install -r requirements.txt
     python pokeapi.py
 
-### Official Artwork
-
-The copyrighted artwork is not included in this repository. It is free to use for non-profitable projects but with Nintendo and Gamefreak you never know. I scraped the files from Pokewiki.de and you'll have to do it too. But fear not: just run the `artwork.py` script once to set everything up. If you skip this step, you'll only see the low-res fallback sprites.
-
-    pip install beautifulsoup4
-    cd scraper
-    python artwork.py
-
-Of course you can add images from other sources - just make sure you add them according to this scheme: `public/pokemon_artwork/[species_id].png`.
+The same run also downloads the official artwork into `public/pokemon_artwork/[species_id].webp`. The artwork is copyrighted and therefore not included in this repository. If it is missing, the app falls back to the low-res sprites.
 
 ## Development & Building
 

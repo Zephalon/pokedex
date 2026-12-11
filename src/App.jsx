@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import { flushSync } from 'react-dom';
 
 import './App.scss';
 import pokemon_list from "./data/species.json";
@@ -102,13 +103,37 @@ class App extends Component {
     let requested_slug = window.location.hash.substring(1);
     let requested_id = this.getIdBySlug(requested_slug);
 
-    this.setState((state, props) => {
-      return {
-        show_card: true,
-        card_id: requested_id,
-        last_card_id: this.state.card_id
-      };
+    const previous_id = this.state.card_id;
+    const update = () => this.setState({
+      show_card: true,
+      card_id: requested_id,
+      last_card_id: previous_id
     });
+
+    // animate only opening and closing a card, not switching between cards
+    if (!previous_id === !requested_id || !document.startViewTransition) return update();
+
+    // the mini card shares its transition name with #pokecard, so the browser morphs one into the other
+    const setItemTransitionName = (name) => {
+      const item = document.querySelector(`.pokemon_list_item[data-id="${requested_id || previous_id}"]`);
+      if (item) item.style.viewTransitionName = name;
+    };
+
+    if (requested_id) setItemTransitionName('pokecard');
+
+    const transition = document.startViewTransition(() => {
+      flushSync(update);
+      // the name must be unique: hand it over to whichever element is visible now
+      setItemTransitionName(requested_id ? '' : 'pokecard');
+    });
+    transition.finished.finally(() => setItemTransitionName(''));
+  }
+
+  componentDidUpdate(prev_props, prev_state) {
+    // hand the focus back to the mini card of the closed pokemon (also scrolls it into view)
+    if (prev_state.card_id && !this.state.card_id) {
+      document.querySelector(`.pokemon_list_item[data-id="${prev_state.card_id}"]`)?.focus();
+    }
   }
 
   reset() {
@@ -151,9 +176,9 @@ class App extends Component {
     return (
       <div className="app" key={this.props.id}>
 
-        <Header set_search={this.showSearch.bind(this)} set_starred={this.showStarred.bind(this)} />
+        <Header set_search={this.showSearch.bind(this)} set_starred={this.showStarred.bind(this)} inert={!!card_id} />
         {card_id ? <Pokecard key="pokecard" id={card_id} last_id={last_card_id} display={show_card} close={this.reset.bind(this)} /> : ''}
-        <Pokedex search_request={search_request} show_starred={show_starred} />
+        <Pokedex search_request={search_request} show_starred={show_starred} inert={!!card_id} />
       </div>
     );
   }

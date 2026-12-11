@@ -1,9 +1,15 @@
-import { Component } from 'react';
+import { Component, createRef } from 'react';
 
 class SearchBar extends Component {
   constructor(props) {
     super(props);
     this.state = {};
+    this.input = createRef();
+  }
+
+  componentDidUpdate(prev_props) {
+    // typing can start right after the search was opened
+    if (this.props.show && !prev_props.show) this.input.current.focus();
   }
 
   updateSearch(event) {
@@ -15,7 +21,7 @@ class SearchBar extends Component {
 
     return (
       <div id="search_bar" className={'container ' + (show ? 'active' : 'inactive')}>
-        <input type="text" onChange={this.updateSearch.bind(this)} placeholder="Name vom Pokemon..." />
+        <input type="text" ref={this.input} tabIndex={show ? 0 : -1} aria-label="Pokémon suchen" onChange={this.updateSearch.bind(this)} placeholder="Name vom Pokemon..." />
       </div >
     );
   }

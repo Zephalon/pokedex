@@ -2,6 +2,7 @@
 
 :root {
     --card_width: 30rem;
+    --list_width: 72rem;
     --card_aspect: 0.714;
     --radius: 4.55% / 3.5%;
 }
@@ -54,9 +55,19 @@ $color-value-1 in settings.$type_colors {
     }
 }
 
+:focus-visible {
+    outline: 0.2rem solid settings.$color-secondary;
+    outline-offset: 0.15rem;
+}
+
+#pokecard-container:focus {
+    outline: none;
+}
+
 .container {
     max-width: var(--card_width);
     width: 100%;
     margin: 0 auto;
     padding: 0 1rem;
+    box-sizing: border-box;
 }
