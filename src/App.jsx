@@ -19,15 +19,20 @@ class App extends Component {
 
     this.last_hash = false;
     this.loaded = false;
-    this.mouse_position = { x: 0, y: 0 };
-    this.device_orentation = null;
+    this.mouse_position = { x: 0.5, y: 0.5 };
+    this.device_orientation = null;
+    this.orientation_base = null;
     this.light_position = { x: 50, y: 50 };
 
     this.lastCalledTime = Date.now();
     this.fps = [];
 
     window.addEventListener('mousemove', this.handleMouseMove.bind(this));
-    if (window.DeviceOrientationEvent) window.addEventListener('deviceorientation', this.handleOrientation.bind(this), true);
+    if (window.DeviceOrientationEvent) {
+      window.addEventListener('deviceorientation', this.handleOrientation.bind(this), true);
+      // the neutral pose differs per screen orientation: calibrate again after rotating
+      window.addEventListener('orientationchange', () => this.orientation_base = null);
+    }
     this.setLightSource();
   }
 
@@ -46,14 +51,14 @@ class App extends Component {
    */
 
     //this.handleOrientation({ gamma: Math.random() * 100, beta: Math.random() * 100 });
-    //console.log(this.device_orentation);
+    //console.log(this.device_orientation);
 
     const variation = 20;
-    const doc = { 'x': document.body.clientWidth, 'y': document.body.clientHeight };
-    const source = this.device_orentation ?? this.mouse_position;
+    // both sources are normalized to 0 … 1
+    const source = this.device_orientation ?? this.mouse_position;
 
     ['x', 'y'].forEach(d => {
-      let new_position = (50 - (variation * 0.5)) + ((source[d] / doc[d]) * variation);
+      let new_position = (50 - (variation * 0.5)) + (source[d] * variation);
 
       if (Math.abs(this.light_position[d] - new_position) > 0.25) {
         this.light_position[d] = this.light_position[d] + ((new_position - this.light_position[d]) * 0.1);
@@ -71,20 +76,41 @@ class App extends Component {
   }
 
   handleMouseMove(event) {
-    this.mouse_position.x = event.pageX;
-    this.mouse_position.y = event.pageY;
+    this.mouse_position.x = event.clientX / window.innerWidth;
+    this.mouse_position.y = event.clientY / window.innerHeight;
   }
 
   handleOrientation(event) {
-    if (event.beta === null || event.gamma === null || isNaN(event.beta) || isNaN(event.gamma)) return;
+    const { beta, gamma } = event;
+    if (beta === null || gamma === null || isNaN(beta) || isNaN(gamma)) return;
 
-    const max_angle = 30;
+    const max_angle = 30;   // tilt from the neutral pose that reaches the edge
+    const adapt = 0.01;     // how fast the neutral pose follows the way the device is held
     const clamp = (num, min, max) => Math.min(Math.max(num, min), max);
 
-    this.device_orentation = {
-      x: clamp(event.gamma + max_angle, 0, max_angle * 2) / (max_angle * 2) * document.body.clientWidth,
-      y: clamp(event.beta + max_angle, 0, max_angle * 2) / (max_angle * 2) * document.body.clientHeight
+    // map device axes to screen axes: beta and gamma swap in landscape
+    const angle = window.screen.orientation?.angle ?? window.orientation ?? 0;
+    const tilt = {
+      0:   { x: gamma,  y: beta },
+      90:  { x: beta,   y: -gamma },
+      180: { x: -gamma, y: -beta },
+      270: { x: -beta,  y: gamma },
+    }[(angle + 360) % 360] ?? { x: gamma, y: beta };
+
+    // beta rests around 30–60° while holding a phone, not at 0°: measure tilt relative to a
+    // slowly following neutral pose, otherwise the vertical axis sticks at its limit
+    const base = this.orientation_base;
+    if (!base || Math.abs(tilt.x - base.x) > 90 || Math.abs(tilt.y - base.y) > 90) {
+      this.orientation_base = { ...tilt };
+    } else {
+      ['x', 'y'].forEach(d => base[d] += (tilt[d] - base[d]) * adapt);
     }
+
+    this.device_orientation = {};
+    ['x', 'y'].forEach(d => {
+      const delta = clamp(tilt[d] - this.orientation_base[d], -max_angle, max_angle);
+      this.device_orientation[d] = (delta + max_angle) / (max_angle * 2);
+    });
   }
 
   async componentDidMount() {
