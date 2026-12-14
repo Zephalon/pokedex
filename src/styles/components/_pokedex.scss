@@ -1,6 +1,13 @@
 @use '../settings';
 
+// header on top, the list scrolls below it
+.app {
+    display: flex;
+    flex-direction: column;
+}
+
 #pokedex {
-    height: 100%;
+    flex: 1;
+    min-height: 0;
     width: 100%;
 }

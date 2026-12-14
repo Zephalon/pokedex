@@ -16,3 +16,18 @@ export function neighbourId(id, step) {
 }
 
 export const formatId = (id) => '#' + String(id).padStart(3, '0');
+
+// National dex ranges of the generations, named after their regions
+export const GENERATIONS = [
+    { id: 1, region: 'Kanto', last: 151 },
+    { id: 2, region: 'Johto', last: 251 },
+    { id: 3, region: 'Hoenn', last: 386 },
+    { id: 4, region: 'Sinnoh', last: 493 },
+    { id: 5, region: 'Einall', last: 649 },
+    { id: 6, region: 'Kalos', last: 721 },
+    { id: 7, region: 'Alola', last: 809 },
+    { id: 8, region: 'Galar', last: 905 },
+    { id: 9, region: 'Paldea', last: Infinity }
+];
+
+export const getGeneration = (id) => GENERATIONS.find(generation => id <= generation.last);

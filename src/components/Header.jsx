@@ -1,38 +1,31 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import Logo from './Header/Logo';
+import SearchField from './Header/SearchField';
+import FilterPanel from './Header/FilterPanel';
 import ToggleButton from './Header/ToggleButton';
 import StarIcon from '../svg/star.svg?react';
-import SearchIcon from '../svg/search.svg?react';
+import FilterIcon from '../svg/filter.svg?react';
+import { countFilters } from '../classes/filter';
+import { usePokemonData } from '../hooks/usePokemonData';
 
 export default function Header({ filter, onFilter, inert }) {
-  const [search_open, setSearchOpen] = useState(false);
-  const input = useRef(null);
-
-  // typing can start right after the search was opened
-  useEffect(() => {
-    if (search_open) input.current.focus();
-  }, [search_open]);
-
-  const toggleSearch = () => {
-    if (search_open) onFilter({ query: '' });
-    setSearchOpen(!search_open);
-  };
+  const [filter_open, setFilterOpen] = useState(false);
+  const starred_count = usePokemonData().filter(entry => entry?.starred).length;
+  const filter_count = countFilters(filter) - (filter.starred ? 1 : 0);
 
   return (
-    <div id="header" inert={inert}>
+    <header id="header" inert={inert}>
       <div className="top-bar">
         <div className="container">
           <Logo />
-          <ToggleButton className="star" icon={StarIcon} label="Nur Favoriten anzeigen" active={filter.starred}
+          <SearchField value={filter.query} onChange={(query) => onFilter({ query })} />
+          <ToggleButton className="star" icon={StarIcon} label="Nur Favoriten anzeigen" active={filter.starred} badge={starred_count}
             onToggle={() => onFilter({ starred: !filter.starred })} />
-          <ToggleButton className="search" icon={SearchIcon} label="Suche" active={search_open} state="aria-expanded"
-            onToggle={toggleSearch} />
+          <ToggleButton className="filter" icon={FilterIcon} label="Filter" active={filter_open} badge={filter_count} state="aria-expanded"
+            controls="filter_panel" onToggle={() => setFilterOpen(!filter_open)} />
         </div>
       </div>
-      <div id="search_bar" className={'container ' + (search_open ? 'active' : 'inactive')}>
-        <input type="search" ref={input} tabIndex={search_open ? 0 : -1} aria-label="Pokémon suchen" placeholder="Name vom Pokémon …"
-          value={filter.query} onChange={(event) => onFilter({ query: event.target.value })} />
-      </div>
-    </div>
+      <FilterPanel open={filter_open} filter={filter} onFilter={onFilter} />
+    </header>
   );
 }

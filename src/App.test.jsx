@@ -12,11 +12,19 @@ test('renders the pokemon list', () => {
 
 test('filters the list by name', () => {
   render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: 'Suche' }));
   fireEvent.change(screen.getByRole('searchbox', { name: 'Pokémon suchen' }), { target: { value: 'glur' } });
 
   expect(screen.getAllByText('Glurak').length).toBeGreaterThan(0);
   expect(screen.queryByText('Bisasam')).toBeNull();
+  expect(window.location.search).toBe('?q=glur');
+});
+
+test('reads the filter from the url and combines types', () => {
+  window.history.replaceState(null, '', '/?typ=fire,flying&gen=1');
+  render(<App />);
+
+  expect(screen.getByRole('status')).toHaveTextContent('2 Pokémon gefunden.'); // Glurak and Lavados
+  expect(screen.getByRole('button', { name: 'Feuer' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('opens a card with tabs and named neighbours', async () => {

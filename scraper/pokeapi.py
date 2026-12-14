@@ -8,6 +8,8 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
+from slim import slim_pokemon, slim_species
+
 API = 'https://pokeapi.co/api/v2/'
 LANGUAGE = 'de'
 FALLBACK_LANGUAGE = 'en'
@@ -97,14 +99,14 @@ for index, pokemon in enumerate(pokemon_list, start=1):
     print(f'Scraping #{index}/{len(pokemon_list)} ({pokemon["name"]})')
 
     pokemon_data = get_json(pokemon['url'])
-    write_json(PUBLIC / 'data' / 'pokemon' / (pokemon_data['name'] + '.json'), pokemon_data)
+    write_json(PUBLIC / 'data' / 'pokemon' / (pokemon_data['name'] + '.json'), slim_pokemon(pokemon_data))
 
     # save species, evolutions, sprite and artwork only for the default pokemon (no mega or other forms)
     if not pokemon_data['is_default']:
         continue
 
     species_data = get_json(pokemon_data['species']['url'])
-    write_json(PUBLIC / 'data' / 'species' / (species_data['name'] + '.json'), species_data)
+    write_json(PUBLIC / 'data' / 'species' / (species_data['name'] + '.json'), slim_species(species_data))
 
     evolution_id = False
     if species_data['evolution_chain']:

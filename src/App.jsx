@@ -6,6 +6,7 @@ import Header from './components/Header';
 import Pokedex from './components/Pokedex';
 import Pokecard from './components/Pokecard';
 import { closePokemon, getRequestedId } from './classes/route';
+import { EMPTY_FILTER, readFilter, writeFilter } from './classes/filter';
 
 // the mini card shares its transition name with #pokecard, so the browser morphs one into the other
 function setItemTransitionName(id, name) {
@@ -15,7 +16,7 @@ function setItemTransitionName(id, name) {
 
 export default function App() {
   const [route, setRoute] = useState(() => ({ id: getRequestedId(), last_id: false }));
-  const [filter, setFilter] = useState({ query: '', starred: false });
+  const [filter, setFilter] = useState(readFilter);
   // the hash listener is registered once and reads the latest route from here
   const route_ref = useRef(route);
 
@@ -54,7 +55,10 @@ export default function App() {
     document.querySelector(`.pokemon_list_item[data-id="${route.last_id}"]`)?.focus();
   }, [route]);
 
+  useEffect(() => writeFilter(filter), [filter]);
+
   const updateFilter = useCallback((changes) => setFilter(current => ({ ...current, ...changes })), []);
+  const resetFilter = useCallback(() => setFilter(EMPTY_FILTER), []);
 
   const card_open = Boolean(route.id);
 
@@ -62,7 +66,7 @@ export default function App() {
     <div className="app">
       <Header filter={filter} onFilter={updateFilter} inert={card_open} />
       {card_open && <Pokecard id={route.id} last_id={route.last_id} close={closePokemon} />}
-      <Pokedex filter={filter} inert={card_open} />
+      <Pokedex filter={filter} onReset={resetFilter} inert={card_open} />
     </div>
   );
 }
