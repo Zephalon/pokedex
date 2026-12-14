@@ -1,8 +1,7 @@
 import { useMemo } from 'react';
 import Item from './PokemonList/Item';
-import { getGeneration, species_list } from '../classes/species';
-import { applyFilter, isFiltered } from '../classes/filter';
-import { usePokemonData } from '../hooks/usePokemonData';
+import { getGeneration } from '../classes/species';
+import { isFiltered } from '../classes/filter';
 
 function groupByGeneration(pokemon) {
   const sections = new Map();
@@ -14,9 +13,8 @@ function groupByGeneration(pokemon) {
   return [...sections];
 }
 
-export default function Pokedex({ filter, onReset, inert }) {
-  const pokemon_data = usePokemonData();
-  const { pokemon, fuzzy } = useMemo(() => applyFilter(species_list, filter, pokemon_data), [filter, pokemon_data]);
+export default function Pokedex({ filter, result, onReset, inert }) {
+  const { pokemon, fuzzy } = result;
   const sections = useMemo(() => groupByGeneration(pokemon), [pokemon]);
 
   const reset = <button type="button" className="reset" onClick={onReset}>Alle zeigen</button>;

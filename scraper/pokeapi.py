@@ -1,82 +1,9 @@
-"""Scrape PokeAPI and write the data, sprites and official artwork used by the app."""
-import json
-import shutil
-import subprocess
-from pathlib import Path
-
+"""Scrape PokeAPI and write the data, sprites, official artwork and cries used by the app."""
 import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
 
+from common import API, PUBLIC, SRC_DATA, download, get_json, localized_name, report_missing, save_cry, to_webp, write_json, missing
+from names import scrape_names
 from slim import slim_pokemon, slim_species
-
-API = 'https://pokeapi.co/api/v2/'
-LANGUAGE = 'de'
-FALLBACK_LANGUAGE = 'en'
-
-ROOT = Path(__file__).resolve().parent.parent
-PUBLIC = ROOT / 'public'
-SRC_DATA = ROOT / 'src' / 'data'
-
-# artwork is served as WebP (about 70 % smaller than the PNG from PokeAPI)
-CWEBP = shutil.which('cwebp')
-if not CWEBP:
-    raise SystemExit('cwebp is required to convert the artwork: brew install webp')
-CWEBP_ARGS = ['-quiet', '-q', '82', '-alpha_q', '90', '-m', '6']
-
-session = requests.Session()
-session.headers['User-Agent'] = 'pokedex-scraper'
-session.mount('https://', HTTPAdapter(max_retries=Retry(total=5, backoff_factor=1, status_forcelist=[429, 500, 502, 503, 504])))
-
-missing = {'sprites': [], 'artwork': [], 'evolutions': [], 'names': []}
-
-
-def get_json(url):
-    response = session.get(url, timeout=30)
-    response.raise_for_status()
-    return response.json()
-
-
-def write_json(path, data):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, 'w') as f:
-        json.dump(data, f)
-
-
-def download(url, path, kind, label):
-    """Download a binary file; record it as missing instead of failing the whole run."""
-    if not url:
-        missing[kind].append(label)
-        return
-    try:
-        response = session.get(url, timeout=30)
-        response.raise_for_status()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(response.content)
-    except requests.RequestException as error:
-        print(f'  Could not save {kind} for {label}: {error}')
-        missing[kind].append(label)
-
-
-def to_webp(path, kind, label):
-    """Convert a downloaded PNG to WebP next to it and remove the PNG."""
-    if not path.exists():
-        return
-    try:
-        subprocess.run([CWEBP, *CWEBP_ARGS, str(path), '-o', str(path.with_suffix('.webp'))], check=True)
-        path.unlink()
-    except subprocess.CalledProcessError as error:
-        print(f'  Could not convert {kind} for {label}: {error}')
-        missing[kind].append(label)
-
-
-def localized_name(names, label):
-    """Return the name in LANGUAGE, falling back to FALLBACK_LANGUAGE."""
-    by_language = {row['language']['name']: row['name'] for row in names}
-    if LANGUAGE not in by_language:
-        missing['names'].append(label)
-    return by_language.get(LANGUAGE) or by_language.get(FALLBACK_LANGUAGE) or label
-
 
 # DAMAGE RELATIONS
 all_types = {}
@@ -125,6 +52,7 @@ for index, pokemon in enumerate(pokemon_list, start=1):
     artwork_path = PUBLIC / 'pokemon_artwork' / (str(species_data['id']) + '.png')
     download(artwork_url, artwork_path, 'artwork', species_data['name'])
     to_webp(artwork_path, 'artwork', species_data['name'])
+    save_cry(pokemon_data, species_data['id'], species_data['name'])
 
     species_list.append({
         'id': species_data['id'],
@@ -138,7 +66,7 @@ for index, pokemon in enumerate(pokemon_list, start=1):
 species_list.sort(key=lambda species: species['id'])
 write_json(SRC_DATA / 'species.json', species_list)
 
+scrape_names()
+
 print(f'\n=== Done: {len(all_types)} types, {len(species_list)} species, {len(pokemon_list)} pokemon ===')
-for kind, labels in missing.items():
-    if labels:
-        print(f'Missing {kind} ({len(labels)}): {", ".join(labels)}')
+report_missing()

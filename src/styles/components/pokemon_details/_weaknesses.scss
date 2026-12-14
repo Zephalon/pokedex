@@ -17,9 +17,9 @@
         gap: 0.25em;
 
         // seen from the pokemon: red is dangerous, green is safe, blue does not hurt at all
-        &-strong { --group-color: #ff7b72; }
-        &-weak { --group-color: #7ee787; }
-        &-none { --group-color: #79c0ff; }
+        &-strong { --group-color: #b3261e; }
+        &-weak { --group-color: #1f7a3d; }
+        &-none { --group-color: #1f5fa8; }
     }
 
     .group-label {

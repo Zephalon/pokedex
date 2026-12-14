@@ -1,4 +1,4 @@
-import Loading from './Loading';
+import { panelState } from './Loading';
 import HpIcon from '../../../svg/stats/hp.svg?react';
 import AttackIcon from '../../../svg/stats/attack.svg?react';
 import DefenseIcon from '../../../svg/stats/defense.svg?react';
@@ -20,7 +20,8 @@ const STATS = [
 export const MAX_STAT = 255;
 
 export default function Stats({ pokemon_data }) {
-    if (pokemon_data === undefined) return <Loading />;
+    const state = panelState(pokemon_data);
+    if (state) return state;
 
     const values = Object.fromEntries((pokemon_data?.stats ?? []).map(entry => [entry.stat.name, entry.base_stat]));
     const total = Object.values(values).reduce((sum, value) => sum + value, 0);

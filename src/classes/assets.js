@@ -22,3 +22,5 @@ export function preloadArtwork(id) {
 }
 
 export const artworkStatus = (id) => artwork_status.get(id);
+
+export const cryUrl = (id) => `pokemon_cries/${id}.mp3`;

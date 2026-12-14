@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import App from './App';
 
 afterEach(() => {
@@ -36,4 +36,20 @@ test('opens a card with tabs and named neighbours', async () => {
   expect(screen.getByRole('button', { name: 'Vorheriges Pokémon: Glutexo' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Nächstes Pokémon: Schiggy' })).toBeInTheDocument();
   expect(screen.getByText('Sehr gefährlich')).toBeInTheDocument();
+});
+
+test('plays a round of the quiz', async () => {
+  window.history.replaceState(null, '', '/#quiz');
+  await act(async () => render(<App />));
+
+  const quiz = screen.getByRole('dialog', { name: 'Quiz: Wer ist das?' });
+  const options = within(quiz).getByRole('group', { name: 'Wer ist das?' });
+  expect(within(options).getAllByRole('button')).toHaveLength(4);
+  expect(screen.getByRole('button', { name: 'Weiter' })).toBeDisabled();
+
+  fireEvent.click(within(options).getAllByRole('button')[0]);
+
+  expect(within(quiz).getByRole('status')).toHaveTextContent(/Das ist .+\./);
+  expect(options.querySelectorAll('.correct')).toHaveLength(1);
+  expect(screen.getByRole('button', { name: 'Weiter' })).toBeEnabled();
 });

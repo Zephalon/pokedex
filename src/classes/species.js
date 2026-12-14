@@ -15,6 +15,9 @@ export function neighbourId(id, step) {
     return ((id - 1 + step) % count + count) % count + 1;
 }
 
+// background class of a card in the colors of its types
+export const typeClass = (species) => 'type type-' + (species ? species.types.join('-') : 'normal');
+
 export const formatId = (id) => '#' + String(id).padStart(3, '0');
 
 // National dex ranges of the generations, named after their regions

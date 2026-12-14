@@ -30,8 +30,9 @@
             margin: 0 0 0 0.35em;
             line-height: 1.4;
             color: var(--color-light);
+            font-family: settings.$font-family-headline;
             font-size: 2em;
-            font-weight: 900;
+            font-weight: 700;
             text-transform: uppercase;
 
             // the pokeball alone is enough on small screens, the search needs the space

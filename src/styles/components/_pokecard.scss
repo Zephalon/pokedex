@@ -8,17 +8,23 @@
     right: 0;
     background-color: rgba(0, 0, 0, .8);
     display: flex;
-    justify-content: center;
+    // "safe": if the card is higher than the screen, its top stays reachable by scrolling
+    justify-content: safe center;
     align-items: center;
     flex-direction: column;
     min-height: 100vh;
     height: 100%;
     overflow-y: auto;
-    padding-top: 1rem;
+    padding: 1rem 0;
+    box-sizing: border-box;
     perspective: 100px;
 
-    @media (max-height: 768px) {
-        justify-content: start;
+    // card, tabs and navigation need about 55rem: shrink them together on lower desktop screens
+    // (phones already use a smaller root font size)
+    @each $height, $zoom in (55rem: 0.88, 48.5rem: 0.78, 43rem: 0.68) {
+        @media (min-width: #{settings.$breakpoint + 1px}) and (max-height: $height) {
+            zoom: $zoom;
+        }
     }
 
     .curtain {
@@ -31,84 +37,52 @@
     }
 }
 
+// Built like a trading card: cream frame, colored face, framed artwork, data strip, text box
 #pokecard {
-    background-color: #fff;
-    border-radius: var(--radius);
+    --frame: 0.85rem;
+
     position: relative;
     z-index: 0;
-    overflow: hidden;
+    flex: none;
+    box-sizing: border-box;
     width: var(--card_width);
-    aspect-ratio: var(--card_aspect);
-    display: grid;
-    grid-area: 1/1;
+    // a fixed height instead of aspect-ratio: the face needs a definite height to divide up
+    height: calc(var(--card_width) / var(--card_aspect));
+    padding: var(--frame);
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, #fff8e6, var(--color-light) 40%, #dcc79e);
+    box-shadow: 0 0.5em 1.5em rgba(#000, 0.6);
     backface-visibility: hidden;
-    min-height: calc(var(--card_width) * (1 / var(--card_aspect)));
-    // --rx / --ry are set by the light loop in App.jsx (pointer or device orientation)
-    transform: rotateY(var(--rx, 0deg)) rotateX(calc(var(--ry, 0deg) * -1));
+    // --rx is set by classes/light.js (pointer or device orientation): the card only turns sideways
+    transform: rotateY(var(--rx, 0deg));
     transform-style: preserve-3d;
     view-transition-name: pokecard;
 
-    .content-wrapper {
-        height: 100%;
-        display: grid;
-        grid-area: 1/1;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-
-        &:before {
-            --caret: 0;
-            --width: 0.5em;
-
-            content: "";
-            border: var(--width) solid var(--color-light);
-            border-radius: var(--radius);
-            box-sizing: border-box;
-            border-bottom: none;
-            position: absolute;
-            top: var(--caret);
-            left: var(--caret);
-            right: var(--caret);
-            bottom: var(--caret);
-            pointer-events: none;
-            z-index: 100;
-        }
+    // foil over frame and face: light enough to keep the text readable
+    .card-foil {
+        inset: 0;
+        z-index: 5;
+        opacity: 0.35;
     }
 
-    .visual {
-        background-size: 10px 10px, 100% !important;
-        border-radius: 0.5em 0.5em 0 0; 
-        margin: 1rem 1rem 0 1rem;
-        // takes the space the panel below leaves
-        flex: 1 1 0;
-        min-height: 0;
-
-        .pokemon-title {
-            padding-left: 1rem;
-            position: absolute;
-            z-index: 1;
-            padding-top: 0.5rem;
-        }
-
-        .star {
-            position: absolute;
-            z-index: 1;
-            right: 0;
-            top: 1rem;
-            width: 3rem;
-            height: 3rem;
-        }
+    .card-face {
+        position: relative;
+        z-index: 0;
+        height: 100%;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        padding: 0.5rem 0.75rem 0.75rem;
+        border-radius: 0.6rem;
+        overflow: hidden;
+        box-shadow: inset 0 0 0 1px rgba(#000, 0.35);
     }
 
     .underlayer {
-        z-index: -2;
         position: absolute;
-        left: 0;
-        top: 0;
-        height: 100%;
-        width: 100%;
-        box-shadow: 0 0 0.5em #000;
-        opacity: 1;
+        z-index: -2;
+        inset: 0;
 
         // remounted per pokemon: the new type background fades in over the previous one
         &.active {
@@ -116,6 +90,202 @@
             animation: underlayer-fade 0.25s ease-out;
         }
     }
+
+    .card-head {
+        flex: none;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0 0.25rem;
+        color: #fff;
+        text-shadow: 0 1px 0 rgba(#000, 0.6), 0 0 0.4em rgba(#000, 0.45);
+    }
+
+    // enlarged artwork: strip and text box fold away, the window grows into their place
+    .card-strip,
+    .card-body {
+        transition: height 0.3s ease-out, margin 0.3s ease-out, padding 0.3s ease-out, opacity 0.2s ease-out;
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+    }
+
+    .zoomed {
+        .card-strip,
+        .card-body {
+            height: 0;
+            // swallow the gap of the flex column as well
+            margin-top: -0.45rem;
+            padding-top: 0;
+            padding-bottom: 0;
+            opacity: 0;
+        }
+
+        .art-zoom {
+            cursor: zoom-out;
+        }
+
+        .zoom {
+            color: var(--color-secondary);
+        }
+    }
+
+    .card-name {
+        font-family: settings.$font-family-headline;
+        font-weight: 600;
+        margin: 0;
+        min-width: 0;
+        font-size: 2rem;
+        line-height: 1.15;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .card-hp {
+        flex: none;
+        font-family: settings.$font-family-headline;
+        font-size: 1.7rem;
+        font-weight: 700;
+        line-height: 1;
+
+        span {
+            margin-right: 0.25em;
+            font-size: 0.5em;
+            font-weight: settings.$font-weight-bold;
+        }
+    }
+
+    // the artwork window keeps its size on every tab; the holo foil only covers this window
+    .card-art {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        border: 0.25rem solid #e9d9a6;
+        border-radius: 0.35rem;
+        overflow: hidden;
+        background: radial-gradient(circle at 50% 45%, rgba(#fff, 0.65), rgba(#fff, 0.1) 70%), rgba(#fff, 0.12);
+        box-shadow: 0 0 0 1px rgba(#000, 0.45), 0 0.15rem 0.4rem rgba(#000, 0.35), inset 0 0 1.5rem rgba(#000, 0.2);
+
+        // the artwork gets the full foil, with a finer pattern than the rest of the card
+        .shiny {
+            --space: 60px;
+            --angle: 118deg;
+            --imgsize: 9rem;
+            inset: 0;
+            border-radius: 0;
+            z-index: 2;
+        }
+
+        // the whole window is a button that opens the large artwork
+        .art-zoom {
+            @include settings.button-reset;
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            cursor: zoom-in;
+        }
+
+        .types,
+        .rank,
+        .actions {
+            position: absolute;
+            z-index: 3;
+        }
+
+        .types {
+            top: 0.5rem;
+            left: 0.5rem;
+            display: flex;
+            gap: 0.35em;
+        }
+
+        .rank {
+            bottom: 0.5rem;
+            left: 0.5rem;
+            padding: 0.1em 0.7em;
+            border-radius: 1em;
+            font-size: 0.8em;
+            font-weight: settings.$font-weight-bold;
+            text-transform: uppercase;
+            color: var(--color-dark);
+            background: linear-gradient(135deg, #f7e08a, #d4a017);
+            box-shadow: 0 0 0 1px rgba(#000, 0.4);
+        }
+
+        .actions {
+            top: 0.5rem;
+            right: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        // star and cry share one look: round buttons on the artwork
+        .star,
+        .cry,
+        .zoom {
+            @include settings.button-reset;
+            position: relative;
+            width: 2.75rem;
+            height: 2.75rem;
+            padding: 0.45rem;
+            box-sizing: border-box;
+            border-radius: 50%;
+            color: var(--color-light);
+            background-color: color-mix(in srgb, var(--color-dark) 55%, transparent);
+            transition: transform 0.2s ease-out;
+
+            svg {
+                position: static;
+                width: 100%;
+                height: 100%;
+                margin: 0;
+            }
+
+            @media (hover: hover) {
+                &:hover {
+                    transform: scale(1.1);
+                }
+            }
+        }
+
+        // sound waves pulse while the cry plays
+        .cry.playing .wave {
+            animation: cry-wave 0.6s ease-in-out infinite alternate;
+        }
+
+        .cry.playing .wave-2 {
+            animation-delay: 0.3s;
+        }
+    }
+
+    // number, genus, height and weight: the small print below the artwork of a real card
+    .card-strip {
+        flex: none;
+        margin: 0 0.75rem;
+        padding: 0 0.75em;
+        border-radius: 0.2rem;
+        height: 1.5rem;
+        box-sizing: border-box;
+        font-size: 0.85rem;
+        font-weight: 600;
+        font-style: italic;
+        line-height: 1.5rem;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: var(--color-dark);
+        background: linear-gradient(180deg, #f6e7b4, #d9bd6a);
+        box-shadow: 0 0 0 1px rgba(#000, 0.35);
+    }
+}
+
+@keyframes cry-wave {
+    from { opacity: 0.2; }
 }
 
 @keyframes underlayer-fade {

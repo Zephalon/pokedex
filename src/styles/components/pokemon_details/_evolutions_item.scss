@@ -1,121 +1,99 @@
 @use '../../settings';
 
-.evolutions {
-    .evolution {
-        display: inline-block;
-        height: 8em;
-        margin: 0;
-        position: relative;
+.evolutions .evolution {
+    button {
+        @include settings.button-reset;
+        width: 100%;
         display: flex;
+        flex-direction: column;
         align-items: center;
-        justify-content: center;
+        gap: 0.25em;
+        text-align: center;
+        transition: transform 0.2s ease-out;
 
-        &-inner {
-            height: 6.5em;
-            position: relative;
-            cursor: pointer;
-            transition: all 0.25s ease-in-out;
-
-            @media (max-width: settings.$breakpoint) {
-                height: 5.8em;
+        @media (hover: hover) {
+            &:hover {
+                transform: translateY(-0.2em);
             }
         }
+    }
 
-        &.active {
-            .icon-background {
-                border-color: var(--color-active);
-            }
+    .icon {
+        display: block;
+        width: 4.25em;
+        aspect-ratio: 1;
+        border: 0.2em solid var(--color-dark);
+        border-radius: 1em;
+        box-sizing: border-box;
+        background-size: 10px 10px, 100% !important;
+        transition: border-color 0.2s ease-out;
 
-            .name span {
-                background-color: var(--color-active);
-                color: var(--color-light);
-            }
-        }
-
-        &:hover {
-            transform: translateY(-0.25em);
-        }
-
-        .trigger {
-            color: var(--color-dark);
-            position: absolute;
-            top: 0;
-            right: 0;
-            z-index: 1;
-
-            @media (max-width: 480px) {
-                right: 0.5em;
-            }
-
-            &.no-evolution {
-                display: none;
-            }
-
-            span {
-                background-color: var(--color-light);
-                padding: 0.15em 0.5em 0.2em 0.5em;
-                border-radius: 0.25em;
-                text-transform: uppercase;
-                font-family: settings.$font-family-pixelated;
-                line-height: 1;
-            }
-        }
-
-        .icon {
-            position: relative;
+        img {
+            width: 100%;
             height: 100%;
+            object-fit: contain;
+            image-rendering: pixelated;
+        }
+    }
 
-            img {
-                position: relative;
-                z-index: 1;
+    .text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        max-width: 100%;
+    }
 
-                @media (max-width: settings.$breakpoint) {
-                    max-height: 100%;
-                }
-            }
+    .name {
+        font-family: settings.$font-family-headline;
+        font-weight: 600;
+        line-height: 1.2;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
 
-            &-background {
-                width: 80%;
-                position: absolute;
-                top: 10%;
-                left: 10%;
-                z-index: 0;
-                border-radius: 1em;
-                box-sizing: border-box;
-                border: 0.25em solid var(--color-dark);
-                transition: border-color 0.25s ease-in-out;
-                aspect-ratio: 1/1;
-            }
+    .condition {
+        font-size: 0.8em;
+        line-height: 1.2;
+        color: var(--color-active);
+    }
+
+    &.active {
+        .icon {
+            border-color: var(--color-active);
         }
 
         .name {
-            text-align: center;
-            color: var(--color-dark);
-            position: absolute;
-            bottom: 0.25em;
-            left: 0;
-            width: 100%;
-            z-index: 2;
-            pointer-events: none;
-
-            @media (max-height: 768px) {
-                justify-content: start;
-            }
-
-            @media (max-width: settings.$breakpoint) {
-                bottom: -0.25rem;
-            }
-
-            span {
-                background-color: var(--color-light);
-                padding: 0.2em 0.5em 0.2em 0.5em;
-                border-radius: 0.25em;
-                //text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
-                text-transform: uppercase;
-                font-family: settings.$font-family-pixelated;
-                line-height: 1;
-                transition: all 0.25s ease-in-out;
-            }
+            color: var(--color-active);
         }
+    }
+}
+
+// compact rows: sprite left, name and condition right
+.evolutions .compact .evolution {
+    button {
+        flex-direction: row;
+        text-align: left;
+        gap: 0.4em;
+    }
+
+    .icon {
+        flex: none;
+        width: 2.6em;
+        border-width: 0.15em;
+        border-radius: 0.6em;
+    }
+
+    .text {
+        min-width: 0;
+    }
+
+    // long conditions wrap to a second line instead of widening the column
+    .condition {
+        font-size: 0.75em;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
     }
 }

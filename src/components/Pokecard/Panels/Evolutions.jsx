@@ -1,32 +1,33 @@
+import { Fragment } from 'react';
 import EvolutionItem from './EvolutionItem';
-import Loading from './Loading';
-import { getSpeciesBySlug } from '../../../classes/species';
+import { panelState } from './Loading';
+import { buildStages } from '../../../classes/evolution';
 
-// flatten the evolution tree into a list, each entry with the details of how it is reached
-function flattenChain(chain, result = []) {
-    if (!chain) return result;
-
-    const species = getSpeciesBySlug(chain.species.name);
-    if (species) result.push({ species, details: chain.evolution_details[0] });
-    chain.evolves_to?.forEach(next => flattenChain(next, result));
-
-    return result;
-}
+// stages side by side; a stage with many branches (like Evoli's) becomes a compact list
+const COMPACT_FROM = 3;
 
 export default function Evolutions({ species, evolution_data }) {
-    if (evolution_data === undefined) return <Loading />;
+    const state = panelState(evolution_data);
+    if (state) return state;
 
-    const evolutions = flattenChain(evolution_data?.chain);
+    const stages = buildStages(evolution_data?.chain);
 
-    if (evolutions.length < 2) {
+    if (stages.flat().length < 2) {
         return <div className="evolutions unknown"><div>{species.name} entwickelt sich nicht.</div></div>;
     }
 
     return (
         <div className="evolutions">
-            {evolutions.map(evolution =>
-                <EvolutionItem key={evolution.species.slug} {...evolution} active={evolution.species.id === species.id} />
-            )}
+            {stages.map((members, index) => (
+                <Fragment key={index}>
+                    {index > 0 && <span className="arrow" aria-hidden="true">›</span>}
+                    <ol className={'stage ' + (members.length >= COMPACT_FROM ? 'compact' : '')}>
+                        {members.map(member =>
+                            <EvolutionItem key={member.species.id} {...member} first={index === 0} active={member.species.id === species.id} />
+                        )}
+                    </ol>
+                </Fragment>
+            ))}
         </div>
     );
 }

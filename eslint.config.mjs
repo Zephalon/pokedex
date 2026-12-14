@@ -25,4 +25,13 @@ export default [
       'no-unused-vars': ['warn', { args: 'none', caughtErrors: 'none', ignoreRestSiblings: true }],
     },
   },
+  // runs in the service worker scope; the build fills in the placeholders
+  {
+    files: ['src/serviceWorker/**/*.js'],
+    languageOptions: { globals: { ...globals.serviceworker, __SHELL__: 'readonly', __SPRITES__: 'readonly' } },
+  },
+  {
+    files: ['vite/**/*.js'],
+    languageOptions: { globals: globals.node },
+  },
 ];

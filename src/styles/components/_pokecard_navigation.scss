@@ -19,7 +19,8 @@
         color: var(--color-dark);
         background-color: var(--color-light);
         box-shadow: var(--shadow);
-        font-weight: settings.$font-weight-bold;
+        font-family: settings.$font-family-headline;
+        font-weight: 600;
         transition: transform 0.25s ease-in-out;
 
         @media (hover: hover) {
@@ -33,7 +34,7 @@
     .next {
         flex: 1 1 0;
         min-width: 0;
-        max-width: 11em;
+        max-width: 10em;
         padding: 0 0.6em;
 
         img {
@@ -60,11 +61,25 @@
         flex-direction: row-reverse;
     }
 
-    .close {
-        flex-shrink: 0;
+    .center {
+        flex: none;
+        display: flex;
+        gap: 0.5em;
+    }
+
+    .close,
+    .dice {
         justify-content: center;
-        width: 3.5em;
+        width: 3em;
         font-size: 1.1em;
+    }
+
+    .dice svg {
+        width: 1.5em;
+        height: 1.5em;
+    }
+
+    .close {
         color: var(--color-light);
         background-color: var(--color-active);
     }

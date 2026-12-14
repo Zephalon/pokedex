@@ -8,7 +8,8 @@
         margin-bottom: 0.05rem;
         text-stroke: 0.25em 1px var(--color-dark);
         -webkit-text-stroke: 1px var(--color-dark);
-        font-weight: bold;
+        font-family: settings.$font-family-headline;
+        font-weight: 600;
     }
 
     .types {

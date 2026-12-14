@@ -11,6 +11,8 @@ export function fetchJson(url) {
             .catch(() => null)
             .then(data => {
                 results.set(url, data);
+                // a failed request is tried again on the next mount, e.g. once the device is online again
+                if (data === null) requests.delete(url);
                 return data;
             });
         requests.set(url, request);
@@ -25,6 +27,7 @@ export default function useJson(url) {
 
     useEffect(() => {
         let active = true;
+        if (results.get(url) === null) results.delete(url);
         fetchJson(url).then(() => active && setLoaded(url));
         return () => { active = false; };
     }, [url]);

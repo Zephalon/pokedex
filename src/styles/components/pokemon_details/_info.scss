@@ -1,34 +1,71 @@
 @use '../../settings';
 
+// description across the full width, below it the size comparison next to the facts
 .info {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5em;
-
-    .info-head {
-        display: flex;
-        align-items: baseline;
-        gap: 0.5em;
-    }
-
-    .pid {
-        font-family: settings.$font-family-monospace;
-        font-weight: settings.$font-weight-bold;
-        color: var(--color-dark);
-        background-color: var(--color-light);
-        border-radius: var(--radius-sm);
-        padding: 0 0.35em;
-    }
-
-    .genus {
-        color: var(--color-secondary);
-        font-size: 1.1em;
-    }
-
+    // set like the flavor text of a real card
     .flavor {
         padding: 0;
-        font-size: 1.2em;
+        font-size: 1.1em;
+        font-style: italic;
         font-weight: 600;
-        line-height: 1.35;
+        line-height: 1.3;
+    }
+
+    .info-details {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 0.6em;
+        padding-top: 0.6em;
+        border-top: 1px solid color-mix(in srgb, var(--color-dark) 25%, transparent);
+    }
+
+    .facts {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.15em;
+        margin: 0;
+        font-size: 0.9em;
+        line-height: 1.3;
+    }
+
+    .fact {
+        display: flex;
+        gap: 0.5em;
+
+        dt {
+            flex: none;
+            width: 6.2em;
+            font-weight: settings.$font-weight-bold;
+            color: var(--color-active);
+        }
+
+        dd {
+            margin: 0;
+        }
+    }
+
+    // the pokemon next to a child, both standing on the same ground
+    .height-compare {
+        flex: none;
+        height: 4.75rem;
+        display: flex;
+        align-items: flex-end;
+        gap: 0.35rem;
+
+        .child {
+            width: auto;
+            color: color-mix(in srgb, var(--color-dark) 55%, transparent);
+        }
+
+        img {
+            width: auto;
+            max-width: 5rem;
+            object-fit: contain;
+            object-position: bottom;
+            image-rendering: pixelated;
+        }
     }
 }

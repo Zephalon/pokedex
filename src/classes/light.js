@@ -59,7 +59,8 @@ export default function startLight(card) {
 
             light[d] += (target - light[d]) * 0.1;
             card.style.setProperty(`--pos${d}`, `${light[d]}%`);
-            if (!reduced_motion?.matches) card.style.setProperty(`--r${d}`, `${(light[d] - 50) * 0.1}deg`);
+            // the card only turns sideways; tilting it up and down made the text hard to read
+            if (d === 'x' && !reduced_motion?.matches) card.style.setProperty('--rx', `${(light.x - 50) * 0.1}deg`);
         });
 
         frame = requestAnimationFrame(update);

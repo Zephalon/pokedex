@@ -1,105 +1,100 @@
 @use '../settings';
 
-// Bottom of the card: a panel as high as its content, above a fixed tab bar
-#pokecard .pokecard-content {
-    position: relative;
-    z-index: 10;
-    width: var(--card_width);
+// Text box of the card: a swipeable track of panels on paper
+#pokecard .card-body {
+    flex: none;
+    height: 14.5rem;
     display: flex;
-    // the tab bar comes first in the DOM, but sits at the card edge so it does not move with the panel height
-    flex-direction: column-reverse;
-    color: var(--color-light);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    border-radius: 0.35rem;
+    color: var(--color-dark);
+    background-color: color-mix(in srgb, #fffaf0 90%, transparent);
+    box-shadow: 0 0 0 1px rgba(#000, 0.35), inset 0 0 0.75rem color-mix(in srgb, var(--color-dark) 15%, transparent);
 
-    .tabs {
-        display: flex;
-        height: 3.75rem;
-        padding: 0 0.5em;
-        background-color: var(--color-black);
-
-        [role="tab"] {
-            @include settings.button-reset;
-            flex: 1 1 0;
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 0.15em;
-            border-top: 0.2em solid transparent;
-            color: color-mix(in srgb, var(--color-light) 60%, transparent);
-            transition: color 0.2s ease-out, border-color 0.2s ease-out;
-
-            svg {
-                width: 1.5em;
-                height: 1.5em;
-                transition: transform 0.2s ease-out;
-            }
-
-            span {
-                font-size: 0.7em;
-                font-weight: settings.$font-weight-bold;
-                letter-spacing: 0.04em;
-                text-transform: uppercase;
-            }
-
-            @media (hover: hover) {
-                &:hover {
-                    color: var(--color-light);
-                }
-            }
-
-            &[aria-selected="true"] {
-                color: var(--color-secondary);
-                border-color: currentColor;
-
-                svg {
-                    transform: scale(1.15);
-                }
-            }
-
-            &:focus-visible {
-                outline-offset: -0.2rem;
-            }
-        }
-    }
-
-    .track {
-        @include settings.zigzag(0.025);
-        display: flex;
-        align-items: flex-start;
-        overflow-x: auto;
-        overflow-y: hidden;
-        overscroll-behavior-x: contain;
-        scroll-snap-type: x mandatory;
-        scrollbar-width: none;
-        // the height is set by Tabs.jsx to the selected panel
-        transition: height 0.3s ease-out;
-
-        @media (prefers-reduced-motion: reduce) {
-            transition: none;
-        }
-
-        &::-webkit-scrollbar {
-            display: none;
-        }
+    &::-webkit-scrollbar {
+        display: none;
     }
 
     .panel {
         flex: 0 0 100%;
         box-sizing: border-box;
-        max-height: 15rem;
-        padding: 1em 1.75em;
+        padding: 0.75rem 1rem;
         overflow-y: auto;
         scroll-snap-align: start;
         scroll-snap-stop: always;
         scrollbar-width: thin;
-        scrollbar-color: var(--color-light) transparent;
+        scrollbar-color: color-mix(in srgb, var(--color-dark) 50%, transparent) transparent;
     }
 
     .panel-loading {
-        height: 5rem;
+        height: 100%;
         display: flex;
         align-items: center;
         justify-content: center;
+    }
+
+    .panel-unavailable p {
+        max-width: 20em;
+        margin: 0;
+        text-align: center;
+        font-weight: 600;
+    }
+}
+
+// Tab bar below the card: switches the text box
+.pokecard-tabs {
+    flex: none;
+    display: flex;
+    gap: 0.25rem;
+    width: var(--card_width);
+    box-sizing: border-box;
+    margin-top: 0.9rem;
+    padding: 0.25rem;
+    border-radius: var(--radius-md);
+    background-color: var(--color-light);
+    box-shadow: var(--shadow);
+
+    [role="tab"] {
+        @include settings.button-reset;
+        flex: 1 1 0;
+        min-width: 0;
+        height: 3.1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.1em;
+        border-radius: calc(var(--radius-md) - 0.2rem);
+        color: color-mix(in srgb, var(--color-dark) 70%, transparent);
+        transition: color 0.2s ease-out, background-color 0.2s ease-out;
+
+        svg {
+            width: 1.4em;
+            height: 1.4em;
+        }
+
+        span {
+            font-family: settings.$font-family-headline;
+            font-size: 0.72em;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                color: var(--color-dark);
+                background-color: color-mix(in srgb, var(--color-dark) 10%, transparent);
+            }
+        }
+
+        &[aria-selected="true"] {
+            color: var(--color-secondary);
+            background-color: var(--color-dark);
+        }
     }
 }

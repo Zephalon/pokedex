@@ -1,35 +1,19 @@
 import { spriteUrl } from '../../../classes/assets';
-import buttonProps from '../../../classes/buttonProps';
 import { openPokemon } from '../../../classes/route';
 
-const TRIGGER_SYMBOLS = {
-    'trade': '↹',
-    'use-item': '◆'
-};
-
-function getTrigger(details) {
-    if (!details) return false;
-    if (details.trigger.name === 'level-up' && details.min_level) return 'LV' + details.min_level;
-
-    return TRIGGER_SYMBOLS[details.trigger.name] ?? '★';
-}
-
-export default function EvolutionItem({ species, details, active }) {
-    const trigger = getTrigger(details);
-
+export default function EvolutionItem({ species, condition, first, active }) {
     return (
-        <div className={'evolution ' + (active ? 'active' : '')}
-            {...buttonProps(() => openPokemon(species.slug), species.name + ' öffnen', { 'aria-current': active || undefined })}>
-            <div className="evolution-inner">
-                {trigger && <div className="trigger"><span>{trigger}</span></div>}
-                <div className="icon">
+        <li className={'evolution ' + (active ? 'active' : '')}>
+            <button type="button" onClick={() => openPokemon(species.slug)} aria-current={active || undefined}
+                aria-label={first ? species.name : `${species.name}: ${condition}`}>
+                <span className={'icon type type-' + species.types.join('-')}>
                     <img src={spriteUrl(species.slug)} alt="" loading="lazy" />
-                    <div className={'icon-background type type-' + species.types.join('-')}></div>
-                </div>
-                <div className="name">
-                    <span>{species.name}</span>
-                </div>
-            </div>
-        </div>
+                </span>
+                <span className="text">
+                    <span className="name">{species.name}</span>
+                    {!first && <span className="condition">{condition}</span>}
+                </span>
+            </button>
+        </li>
     );
 }

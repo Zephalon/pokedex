@@ -5,9 +5,10 @@ $stats: hp, attack, defense, special-attack, special-defense, speed;
 .stats {
     display: flex;
     flex-direction: column;
-    gap: 0.6em;
+    gap: 0.45em;
 
     .strength {
+        color: var(--color-light);
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -36,7 +37,7 @@ $stats: hp, attack, defense, special-attack, special-defense, speed;
         display: grid;
         grid-template-columns: 1.2em max-content 1fr 2.2em;
         align-items: center;
-        gap: 0.45em 0.6em;
+        gap: 0.3em 0.6em;
     }
 
     .stat {
@@ -66,7 +67,8 @@ $stats: hp, attack, defense, special-attack, special-defense, speed;
         height: 0.75em;
         border-radius: 1em;
         overflow: hidden;
-        background-color: color-mix(in srgb, var(--color-light) 15%, transparent);
+        background-color: color-mix(in srgb, var(--color-dark) 15%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-dark) 20%, transparent);
     }
 
     .progress {

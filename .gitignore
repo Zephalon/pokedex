@@ -33,3 +33,7 @@ deploy.js
 __pycache__
 
 .deploy
+
+# cries are copyrighted like the artwork: downloaded by the scraper, not part of the repository
+/public/pokemon_cries/*.mp3
+/public/pokemon_cries/*.ogg

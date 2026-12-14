@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { getSpecies, neighbourId } from '../../classes/species';
 import { preloadArtwork, spriteUrl } from '../../classes/assets';
 import { openPokemon } from '../../classes/route';
+import DiceIcon from '../../svg/dice.svg?react';
 
 function NavButton({ species, direction, label }) {
     return (
@@ -13,7 +14,7 @@ function NavButton({ species, direction, label }) {
     );
 }
 
-export default function Navigation({ species, close }) {
+export default function Navigation({ species, close, escape, random }) {
     const prev = getSpecies(neighbourId(species.id, -1));
     const next = getSpecies(neighbourId(species.id, 1));
 
@@ -23,7 +24,7 @@ export default function Navigation({ species, close }) {
 
     useEffect(() => {
         const actions = {
-            Escape: close,
+            Escape: escape,
             ArrowLeft: () => openPokemon(prev.slug),
             ArrowRight: () => openPokemon(next.slug)
         };
@@ -36,12 +37,15 @@ export default function Navigation({ species, close }) {
 
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, [prev, next, close]);
+    }, [prev, next, escape]);
 
     return (
         <nav className="pokecard_navigation" aria-label="Pokémon wechseln">
             <NavButton species={prev} direction="prev" label="Vorheriges Pokémon" />
-            <button type="button" className="close" aria-label="Schließen" onClick={close}><span aria-hidden="true">✕</span></button>
+            <div className="center">
+                <button type="button" className="dice" aria-label="Zufälliges Pokémon" onClick={random}><DiceIcon /></button>
+                <button type="button" className="close" aria-label="Schließen" onClick={close}><span aria-hidden="true">✕</span></button>
+            </div>
             <NavButton species={next} direction="next" label="Nächstes Pokémon" />
         </nav>
     );

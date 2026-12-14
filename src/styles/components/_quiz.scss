@@ -1,0 +1,127 @@
+@use '../settings';
+
+$color-correct: #2da44e;
+
+// floating entry above the list
+.quiz-start {
+    @include settings.button-reset;
+    position: absolute;
+    z-index: 3;
+    right: 1rem;
+    bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    height: 3.25rem;
+    padding: 0 1.2em 0 0.8em;
+    border-radius: 2em;
+    color: var(--color-dark);
+    background-color: var(--color-secondary);
+    box-shadow: var(--shadow);
+    font-family: settings.$font-family-headline;
+    font-size: 1.25rem;
+    font-weight: 600;
+    transition: transform 0.2s ease-out;
+
+    svg {
+        width: 1.75em;
+        height: 1.75em;
+    }
+
+    @media (hover: hover) {
+        &:hover {
+            transform: scale(1.06);
+        }
+    }
+}
+
+#pokecard .quiz {
+    // neutral until the answer shows the type colors
+    .quiz-unknown {
+        background: settings.$stripes, linear-gradient(135deg, #5b6470, #2c313a);
+    }
+
+    .artwork img {
+        transition: filter 0.4s ease-out;
+    }
+
+    // the silhouette
+    &.guessing .artwork img {
+        filter: brightness(0) opacity(0.85);
+    }
+
+    // four names in the place of the text box
+    .quiz-options {
+        flex: none;
+        height: 14.5rem;
+        display: grid;
+        grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+
+        button {
+            @include settings.button-reset;
+            padding: 0 0.5em;
+            border-radius: 0.5rem;
+            overflow-wrap: anywhere;
+            color: var(--color-dark);
+            background-color: color-mix(in srgb, #fffaf0 92%, transparent);
+            box-shadow: 0 0 0 1px rgba(#000, 0.35), inset 0 -0.2rem 0 color-mix(in srgb, var(--color-dark) 18%, transparent);
+            font-family: settings.$font-family-headline;
+            font-size: 1.4rem;
+            font-weight: 600;
+            line-height: 1.15;
+            transition: transform 0.15s ease-out, background-color 0.2s ease-out, opacity 0.2s ease-out;
+
+            &[aria-disabled="true"] {
+                cursor: default;
+            }
+
+            &.correct {
+                color: #fff;
+                background-color: $color-correct;
+            }
+
+            &.wrong {
+                color: #fff;
+                background-color: var(--color-active);
+            }
+
+            // not only color tells right from wrong
+            &.correct::before {
+                content: '✓ ';
+            }
+
+            &.wrong::before {
+                content: '✕ ';
+            }
+
+            &.rest {
+                opacity: 0.55;
+            }
+
+            @media (hover: hover) {
+                &:not([aria-disabled="true"]):hover {
+                    transform: translateY(-0.15rem);
+                }
+            }
+        }
+    }
+}
+
+// "Karte ansehen" and "Weiter" appear with the answer, the close button keeps its place
+.quiz-navigation {
+    .prev,
+    .next {
+        max-width: 12em;
+
+        &:disabled {
+            visibility: hidden;
+        }
+    }
+
+    .next {
+        justify-content: center;
+        color: var(--color-dark);
+        background-color: var(--color-secondary);
+    }
+}
