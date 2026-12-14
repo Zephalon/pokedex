@@ -7,7 +7,7 @@
     --tilt-x: 0deg;
     --tilt-y: 0deg;
 
-    border: var(--border) solid settings.$color-light;
+    border: var(--border) solid var(--color-light);
     border-radius: var(--radius);
     box-shadow: 0 0.2em 0.5em rgba(#000, 0.5);
     transition: transform 0.4s ease-out, border-color 0.25s ease-in-out;
@@ -27,7 +27,7 @@
 
     @media (hover: hover) {
         &:hover {
-            border-color: settings.$color-active;
+            border-color: var(--color-active);
             // tilt angles are set by classes/tilt.js
             transform: perspective(40em) translateY(-0.25em) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) scale(1.04);
             // short transition while following the pointer, the long one eases back on leave
@@ -40,7 +40,7 @@
         width: 62%;
         aspect-ratio: 1;
         border-radius: 50%;
-        background-color: rgba(settings.$color-light, 0.3);
+        background-color: color-mix(in srgb, var(--color-light) 30%, transparent);
         pointer-events: none;
 
         img {
@@ -68,7 +68,7 @@
             line-height: 1.2;
             margin-bottom: 0.35em;
             -webkit-text-stroke: 0;
-            text-shadow: 0 1px 2px rgba(settings.$color-dark, 0.8);
+            text-shadow: 0 1px 2px color-mix(in srgb, var(--color-dark) 80%, transparent);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;

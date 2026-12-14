@@ -1,98 +1,84 @@
 @use '../../settings';
 
+$stats: hp, attack, defense, special-attack, special-defense, speed;
+
 .stats {
     display: flex;
-    margin: 0 1.5em 1.5em 1.5em;
-    flex-direction: row;
-    align-items: stretch;
-    flex-wrap: nowrap;
-    height: 6.5em;
+    flex-direction: column;
+    gap: 0.6em;
 
     .strength {
-        color: settings.$color-light;
-        font-weight: bold;
-        height: 100%;
-        min-width: 6rem;
-        border-radius: 0.25em;
         display: flex;
         align-items: center;
-        background: repeating-linear-gradient(45deg, rgba(#333, 10%) 0, rgba(#333, 10%) 1px, rgba(#e5e5f7, 0%) 0, rgba(#e5e5f7, 0%) 50%), linear-gradient(135deg, settings.shade(settings.$color-active, 0%) 0%, settings.shade(settings.$color-active, 5%) 100%);
-        background-size: 10px 10px, 100% !important;
-        border: 1px solid settings.$color-dark;
-        box-sizing: border-box;
+        justify-content: space-between;
+        padding: 0.15em 0.75em;
+        border-radius: var(--radius-sm);
+        background: settings.$stripes, var(--color-active);
+        background-size: 10px 10px, 100%;
+        font-weight: settings.$font-weight-bold;
 
-        span {
-            font-size: 2.5em;
-            display: block;
-            text-align: center;
-            min-width: 100%;
+        .label {
+            font-size: 0.85em;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .value {
+            font-size: 1.6em;
+            line-height: 1.2;
         }
     }
 
     .substats {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: wrap;
-        line-height: 1;
-        color: #fff;
-        justify-content: space-between;
-        margin-left: 1em;
-        width: 100%;
-        gap: 0.5rem 0.5rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: 1.2em max-content 1fr 2.2em;
+        align-items: center;
+        gap: 0.45em 0.6em;
+    }
 
-        > div {
-            width: calc(50% - 0.5em);
-            font-size: 0.8em;
-            padding: 0 0.5em;
-            //border: 0.2em solid settings.$color-dark;
-            background-color: settings.$color-dark;
-            border-radius: 0.25em;
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            justify-content: center;
-            flex-direction: column;
-            flex-wrap: nowrap;
-            border: 1px solid settings.$color-dark;
-            box-sizing: border-box;
+    .stat {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+        align-items: center;
 
-            .text {
-                z-index: 1;
-                position: relative;
-                display: inline-block;
-                font-weight: bold;
-                width: 100%;
-
-                .value {
-                    float: right;
-                }
-
-                .title-short {
-                    display: none;
-                }
-
-                @media (max-width: 600px) {
-                    .title {
-                        display: none;
-                    }
-
-                    .title-short {
-                        display: inline-block;
-                    }
-                }
-            }
-
-            .progress {
-                background-color: settings.$color-active;
-                position: absolute;
-                top: 0;
-                left: 0;
-                height: 100%;
-                z-index: 0;
-                transition: width 0.5s ease-in-out;
-                background: repeating-linear-gradient(45deg, rgba(#333, 10%) 0, rgba(#333, 10%) 1px, rgba(#e5e5f7, 0%) 0, rgba(#e5e5f7, 0%) 50%), linear-gradient(135deg, settings.shade(settings.$color-active, 0%) 0%, settings.shade(settings.$color-active, 5%) 100%);
-                background-size: 10px 10px, 100% !important;
+        @each $stat in $stats {
+            &-#{$stat} {
+                --stat-color: var(--stat-#{$stat});
             }
         }
+    }
+
+    .stat-icon {
+        width: 1.2em;
+        height: 1.2em;
+        color: var(--stat-color);
+    }
+
+    .title {
+        font-weight: 600;
+    }
+
+    .bar {
+        height: 0.75em;
+        border-radius: 1em;
+        overflow: hidden;
+        background-color: color-mix(in srgb, var(--color-light) 15%, transparent);
+    }
+
+    .progress {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background-color: var(--stat-color);
+        transition: width 0.5s ease-out;
+    }
+
+    .value {
+        text-align: right;
+        font-weight: settings.$font-weight-bold;
     }
 }

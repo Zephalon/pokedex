@@ -1,5 +1,6 @@
-// Shared access to the user data in localStorage, parsed once instead of once per component
+// User data in localStorage (favorites), shared as an external store for useSyncExternalStore
 const STORAGE_KEY = 'pokemon-data';
+const listeners = new Set();
 let cache = null;
 
 export function getPokemonData() {
@@ -14,22 +15,29 @@ export function getPokemonData() {
     return cache;
 }
 
+export function subscribe(listener) {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+}
+
+const notify = () => listeners.forEach(listener => listener());
+
 export function isStarred(id) {
     return Boolean(getPokemonData()[id]?.starred);
 }
 
 export function setStarred(id, starred) {
-    const data = getPokemonData();
+    // a new array, so subscribers see a changed snapshot
+    const data = getPokemonData().slice();
     data[id] = { ...data[id], starred };
+    cache = data;
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-
-    window.dispatchEvent(new Event(`update-starred-${id}`));
-    window.dispatchEvent(new Event('update-localstorage'));
+    notify();
 }
 
 // pick up changes made in other tabs
 window.addEventListener('storage', (event) => {
     if (event.key !== STORAGE_KEY) return;
     cache = null;
-    window.dispatchEvent(new Event('update-localstorage'));
+    notify();
 });

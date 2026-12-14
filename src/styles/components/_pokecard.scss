@@ -61,7 +61,7 @@
             --width: 0.5em;
 
             content: "";
-            border: var(--width) solid settings.$color-light;
+            border: var(--width) solid var(--color-light);
             border-radius: var(--radius);
             box-sizing: border-box;
             border-bottom: none;
@@ -79,7 +79,9 @@
         background-size: 10px 10px, 100% !important;
         border-radius: 0.5em 0.5em 0 0; 
         margin: 1rem 1rem 0 1rem;
-        height: 23rem;
+        // takes the space the panel below leaves
+        flex: 1 1 0;
+        min-height: 0;
 
         .pokemon-title {
             padding-left: 1rem;
@@ -98,43 +100,6 @@
         }
     }
 
-    .pokecard-content {
-        width: 100%;
-        height: 17rem;
-        position: relative;
-        z-index: 10;
-        overflow: hidden;
-        width: var(--card_width);
-
-        .track {
-            overflow-x: scroll;
-            width: var(--card_width);
-            height: 100%;
-            display: flex;
-            flex-flow: row nowrap;
-            overflow-x: scroll;
-            scroll-snap-type: x mandatory;
-
-            &::-webkit-scrollbar {
-                height: 0.5em;
-            }
-            
-            &::-webkit-scrollbar-track {
-                background-color: settings.$color-dark;
-            }
-            
-            &::-webkit-scrollbar-thumb {
-                background-color: settings.$color-light;
-            }
-
-            > div {
-                scroll-snap-align: start;
-                width: var(--card_width);
-                min-width: var(--card_width);
-            }
-        }
-    }
-
     .underlayer {
         z-index: -2;
         position: absolute;
@@ -145,18 +110,16 @@
         box-shadow: 0 0 0.5em #000;
         opacity: 1;
 
+        // remounted per pokemon: the new type background fades in over the previous one
         &.active {
             z-index: -1;
-            opacity: 0;
+            animation: underlayer-fade 0.25s ease-out;
         }
     }
+}
 
-    &.ready {
-        .underlayer.active {
-            opacity: 1;
-            transition: opacity 0.25s ease-out;
-        }
-    }
+@keyframes underlayer-fade {
+    from { opacity: 0; }
 }
 
 // Morph between mini card and full card (names are assigned in App.navigateHash)

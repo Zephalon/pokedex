@@ -1,91 +1,62 @@
-import { Component, createRef } from 'react';
-import species_list from "../data/species.json";
-import Artwork from "./Pokecard/Artwork";
-import PokemonTitle from "./PokemonTitle";
-import Navigation from "./Pokecard/Navigation";
-import Star from "./Star";
-import SectionFlavoredEvolutions from "./Pokecard/Sections/FlavoredEvolutions/Section";
-import SectionStats from "./Pokecard/Sections/Stats/Section";
+import { useEffect, useRef } from 'react';
+import Artwork from './Pokecard/Artwork';
+import Navigation from './Pokecard/Navigation';
+import Tabs from './Pokecard/Tabs';
+import PokemonTitle from './PokemonTitle';
+import Star from './Star';
+import InfoPanel from './Pokecard/Panels/Info';
+import EvolutionPanel from './Pokecard/Panels/Evolutions';
+import StatsPanel from './Pokecard/Panels/Stats';
+import WeaknessPanel from './Pokecard/Panels/Weaknesses';
+import { getSpecies } from '../classes/species';
+import startLight from '../classes/light';
+import usePokemonDetails from '../hooks/usePokemonDetails';
+import InfoIcon from '../svg/tabs/info.svg?react';
+import EvolutionIcon from '../svg/tabs/evolution.svg?react';
+import StatsIcon from '../svg/tabs/stats.svg?react';
+import WeaknessIcon from '../svg/tabs/weaknesses.svg?react';
 
-class Pokecard extends Component {
-    constructor(props) {
-        super(props);
-        this.state = {
-            ready: false
-        };
-        this.last_species = null;
-        this.container = createRef();
-    }
+const typeClass = (species) => 'type type-' + (species ? species.types.join('-') : 'normal');
 
-    componentDidMount() {
+export default function Pokecard({ id, last_id, close }) {
+    const container = useRef(null);
+    const card = useRef(null);
+    const species = getSpecies(id);
+    const last_species = getSpecies(last_id);
+    const details = usePokemonDetails(species);
+
+    useEffect(() => {
         // move the focus into the card, the page behind it is inert
-        this.container.current?.focus();
-    }
+        container.current.focus();
+        // the light only runs while a card is open
+        return startLight(card.current);
+    }, []);
 
-    componentDidUpdate(prev_props) {
-        if (this.props.id !== prev_props.id) {
-            this.setState((state, props) => {
-                return {
-                    ready: false
-                };
-            });
-        }
-    }
+    const tabs = [
+        { id: 'info', icon: InfoIcon, label: 'Info', content: <InfoPanel species={species} species_data={details.species_data} /> },
+        { id: 'evolution', icon: EvolutionIcon, label: 'Entwicklung', content: <EvolutionPanel species={species} evolution_data={details.evolution_data} /> },
+        { id: 'stats', icon: StatsIcon, label: 'Werte', content: <StatsPanel pokemon_data={details.pokemon_data} /> },
+        { id: 'weaknesses', icon: WeaknessIcon, label: 'Schwächen', content: <WeaknessPanel species={species} /> }
+    ];
 
-    getSpeciesById(id) {
-        if (!id) id = this.props.id;
-        let species = species_list.filter(pokemon => pokemon.id === id);
-
-        return species.length ? species[0] : false;
-    }
-
-    setReady() {
-        setTimeout(() => {
-            this.setState((state, props) => {
-                return {
-                    ready: true
-                };
-            });
-        }, 10);
-    }
-
-    render() {
-        let { id, last_id, close } = this.props;
-        let { ready } = this.state;
-
-        let species = this.getSpeciesById();
-        let last_species = this.getSpeciesById(last_id);
-        let state_class = ready ? 'ready' : 'switching';
-
-        if (!ready) this.setReady();
-
-        if (!species) return (<div>Unknown species.</div>);
-
-        return (
-            <div id="pokecard-container" ref={this.container} tabIndex={-1} role="dialog" aria-modal="true" aria-label={species.name}>
-                <div id="pokecard" className={'type type-' + species.types[0] + ' ' + state_class}>
-                    <div className="content-wrapper">
-                        <div className='visual'>
-                            <PokemonTitle id={id} name={species.name} types={species.types} />
-                            <Star id={id} />
-                            <Artwork id={id} slug={species.slug} name={species.name} />
-                        </div>
-                        <div className="pokecard-content">
-                            <div className="track">
-                                <SectionFlavoredEvolutions species={species} />
-                                <SectionStats species={species} />
-                            </div>
-                        </div>
-                        <div className={'underlayer inactive type type-' + (last_species ? last_species.types.join('-') : 'normal')}></div>
-                        <div className={'underlayer active type type-' + species.types.join('-')}></div>
+    return (
+        <div id="pokecard-container" ref={container} tabIndex={-1} role="dialog" aria-modal="true" aria-label={species.name}>
+            <div id="pokecard" ref={card}>
+                <div className="content-wrapper">
+                    <div className="visual">
+                        <PokemonTitle id={id} name={species.name} types={species.types} />
+                        <Star id={id} />
+                        <Artwork id={id} slug={species.slug} name={species.name} />
                     </div>
-                    <div className="shiny shiny-animated"></div>
+                    <Tabs tabs={tabs} label={'Steckbrief von ' + species.name} />
+                    {/* the new type background fades in over the previous one: remounted per pokemon */}
+                    <div className={'underlayer inactive ' + typeClass(last_species)}></div>
+                    <div key={id} className={'underlayer active ' + typeClass(species)}></div>
                 </div>
-                <Navigation current_species={species} close={close} />
-                <div className="curtain" onClick={close}></div>
+                <div className="shiny shiny-animated"></div>
             </div>
-        );
-    }
+            <Navigation species={species} close={close} />
+            <div className="curtain" onClick={close}></div>
+        </div>
+    );
 }
-
-export default Pokecard;

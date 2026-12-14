@@ -1,46 +1,38 @@
-import { Component } from 'react';
-import StarButton from "./Header/StarButton";
-import SearchButton from "./Header/SearchButton";
-import Logo from "./Header/Logo";
-import SearchBar from "./Header/SearchBar";
+import { useEffect, useRef, useState } from 'react';
+import Logo from './Header/Logo';
+import ToggleButton from './Header/ToggleButton';
+import StarIcon from '../svg/star.svg?react';
+import SearchIcon from '../svg/search.svg?react';
 
-class Header extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      show_search_bar: false
-    };
-  }
+export default function Header({ filter, onFilter, inert }) {
+  const [search_open, setSearchOpen] = useState(false);
+  const input = useRef(null);
 
-  setSearchBar(new_state) {
-    this.setState((state, props) => {
-      return {
-        show_search_bar: new_state
-      };
-    }, () => {this.updateSearch()});
-  }
+  // typing can start right after the search was opened
+  useEffect(() => {
+    if (search_open) input.current.focus();
+  }, [search_open]);
 
-  // proxy to modify request
-  updateSearch(request) {
-    this.props.set_search(!this.state.show_search_bar ? false : request ?? false);
-  }
+  const toggleSearch = () => {
+    if (search_open) onFilter({ query: '' });
+    setSearchOpen(!search_open);
+  };
 
-  render() {
-    let { show_search_bar } = this.state;
-
-    return (
-      <div id="header" key={this.props.id} inert={this.props.inert}>
-        <div className="top-bar">
-          <div className="container">
-            <Logo />
-            <StarButton set_starred={this.props.set_starred} />
-            <SearchButton set_searchbar={this.setSearchBar.bind(this)} />
-          </div>
+  return (
+    <div id="header" inert={inert}>
+      <div className="top-bar">
+        <div className="container">
+          <Logo />
+          <ToggleButton className="star" icon={StarIcon} label="Nur Favoriten anzeigen" active={filter.starred}
+            onToggle={() => onFilter({ starred: !filter.starred })} />
+          <ToggleButton className="search" icon={SearchIcon} label="Suche" active={search_open} state="aria-expanded"
+            onToggle={toggleSearch} />
         </div>
-        <SearchBar update_search={this.updateSearch.bind(this)} show={show_search_bar} />
-      </div >
-    );
-  }
+      </div>
+      <div id="search_bar" className={'container ' + (search_open ? 'active' : 'inactive')}>
+        <input type="search" ref={input} tabIndex={search_open ? 0 : -1} aria-label="Pokémon suchen" placeholder="Name vom Pokémon …"
+          value={filter.query} onChange={(event) => onFilter({ query: event.target.value })} />
+      </div>
+    </div>
+  );
 }
-
-export default Header;

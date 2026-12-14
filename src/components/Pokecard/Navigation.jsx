@@ -1,88 +1,48 @@
-import { Component } from 'react';
-import species_list from "../../data/species.json";
-import buttonProps from "../../classes/buttonProps";
-import { preloadArtwork } from "../../classes/assets";
+import { useEffect } from 'react';
+import { getSpecies, neighbourId } from '../../classes/species';
+import { preloadArtwork, spriteUrl } from '../../classes/assets';
+import { openPokemon } from '../../classes/route';
 
-class Navigation extends Component {
-    constructor(props) {
-        super(props);
-        this.state = {};
-        this.handleKey = this.handleKey.bind(this);
-    }
-
-    componentDidMount() {
-        window.addEventListener('keydown', this.handleKey);
-        this.preloadNeighbours();
-    }
-
-    componentDidUpdate(prev_props) {
-        if (prev_props.current_species.id !== this.props.current_species.id) this.preloadNeighbours();
-    }
-
-    preloadNeighbours() {
-        const { id } = this.props.current_species;
-        [this.getPrevSpeciesId(id), this.getNextSpeciesId(id)].forEach(preloadArtwork);
-    }
-
-    componentWillUnmount() {
-        window.removeEventListener('keydown', this.handleKey);
-    }
-
-    handleKey(event) {
-        if (event.altKey || event.ctrlKey || event.metaKey) return;
-
-        const actions = {
-            Escape: this.props.close,
-            ArrowLeft: () => this.gotoPrevCard(),
-            ArrowRight: () => this.gotoNextCard()
-        };
-
-        if (!actions[event.key]) return;
-        event.preventDefault();
-        actions[event.key]();
-    }
-
-    getPrevSpeciesId(id) {
-        let new_id = id - 1;
-        return new_id < 1 ? species_list.length : new_id;
-    }
-
-    getNextSpeciesId(id) {
-        let new_id = id + 1;
-        return new_id > species_list.length ? 1 : new_id;
-    }
-
-    getSpeciesById(id) {
-        let species = species_list.filter(pokemon => pokemon.id === id);
-
-        return species.length ? species[0].slug : false;
-    }
-
-    gotoPrevCard() {
-        this.open(this.getSpeciesById(this.getPrevSpeciesId(this.props.current_species.id)));
-
-    }
-
-    gotoNextCard() {
-        this.open(this.getSpeciesById(this.getNextSpeciesId(this.props.current_species.id)));
-    }
-
-    open(slug) {
-
-        window.location.hash = '#' + slug;
-    }
-
-    render() {
-        let { current_species, close } = this.props;
-
-        return (
-            <div className="pokecard_navigation">
-                <div className="prev" {...buttonProps(this.gotoPrevCard.bind(this), 'Vorheriges Pokémon')}><span className="icon">⇠ #{this.getPrevSpeciesId(current_species.id)}</span></div>
-                <div className="close" {...buttonProps(close, 'Schließen')}><span className="icon">✕</span></div>
-                <div className="next" {...buttonProps(this.gotoNextCard.bind(this), 'Nächstes Pokémon')}><span className="icon">#{this.getNextSpeciesId(current_species.id)} ⇢</span></div>
-            </div>
-        )
-    }
+function NavButton({ species, direction, label }) {
+    return (
+        <button type="button" className={direction} aria-label={`${label}: ${species.name}`} onClick={() => openPokemon(species.slug)}>
+            <span className="arrow" aria-hidden="true">{direction === 'prev' ? '‹' : '›'}</span>
+            <img src={spriteUrl(species.slug)} alt="" />
+            <span className="name">{species.name}</span>
+        </button>
+    );
 }
 
-export default Navigation;
+export default function Navigation({ species, close }) {
+    const prev = getSpecies(neighbourId(species.id, -1));
+    const next = getSpecies(neighbourId(species.id, 1));
+
+    useEffect(() => {
+        [prev, next].forEach(neighbour => preloadArtwork(neighbour.id));
+    }, [prev, next]);
+
+    useEffect(() => {
+        const actions = {
+            Escape: close,
+            ArrowLeft: () => openPokemon(prev.slug),
+            ArrowRight: () => openPokemon(next.slug)
+        };
+
+        const onKeyDown = (event) => {
+            if (event.altKey || event.ctrlKey || event.metaKey || !actions[event.key]) return;
+            event.preventDefault();
+            actions[event.key]();
+        };
+
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [prev, next, close]);
+
+    return (
+        <nav className="pokecard_navigation" aria-label="Pokémon wechseln">
+            <NavButton species={prev} direction="prev" label="Vorheriges Pokémon" />
+            <button type="button" className="close" aria-label="Schließen" onClick={close}><span aria-hidden="true">✕</span></button>
+            <NavButton species={next} direction="next" label="Nächstes Pokémon" />
+        </nav>
+    );
+}

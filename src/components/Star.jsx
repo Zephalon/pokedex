@@ -1,64 +1,22 @@
-import { Component } from 'react';
 import Icon from '../svg/star.svg?react';
 import buttonProps from '../classes/buttonProps';
-import { isStarred, setStarred } from '../classes/pokemonData';
+import { setStarred } from '../classes/pokemonData';
+import { useStarred } from '../hooks/usePokemonData';
 
-class Star extends Component {
-    constructor(props) {
-        super(props);
-        this.state = {
-            starred: isStarred(props.id)
-        };
-        this.sync = this.sync.bind(this);
-        this.toggleStarred = this.toggleStarred.bind(this);
-    }
+export default function Star({ id, focusable = true }) {
+  const starred = useStarred(id);
 
-    componentDidMount() {
-        this.listen(this.props.id);
-    }
+  const toggle = (event) => {
+    event.stopPropagation(); // do not open the card below
+    setStarred(id, !starred);
+  };
 
-    componentDidUpdate(prev_props) {
-        if (this.props.id !== prev_props.id) {
-            this.unlisten(prev_props.id);
-            this.listen(this.props.id);
-        }
-    }
-
-    componentWillUnmount() {
-        this.unlisten(this.props.id);
-    }
-
-    listen(id) {
-        window.addEventListener(`update-starred-${id}`, this.sync);
-        this.sync();
-    }
-
-    unlisten(id) {
-        window.removeEventListener(`update-starred-${id}`, this.sync);
-    }
-
-    sync() {
-        const starred = isStarred(this.props.id);
-        if (starred !== this.state.starred) this.setState({ starred });
-    }
-
-    toggleStarred(e) {
-        setStarred(this.props.id, !this.state.starred);
-        e.stopPropagation();
-    }
-
-    render() {
-        let { starred } = this.state;
-
-        return (
-            <div className={'star ' + (starred ? 'starred' : '')} {...buttonProps(this.toggleStarred, 'Favorit', {
-                'aria-pressed': starred,
-                tabIndex: this.props.focusable === false ? -1 : 0
-            })}>
-                <Icon />
-            </div>
-        )
-    }
+  return (
+    <div className={'star ' + (starred ? 'starred' : '')} {...buttonProps(toggle, 'Favorit', {
+      'aria-pressed': starred,
+      tabIndex: focusable ? 0 : -1
+    })}>
+      <Icon />
+    </div>
+  );
 }
-
-export default Star;

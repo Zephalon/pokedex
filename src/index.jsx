@@ -7,7 +7,6 @@ import '@fontsource/titillium-web/latin-700.css';
 import '@fontsource/titillium-web/latin-900.css';
 import '@fontsource/ubuntu-mono/latin-400.css';
 import '@fontsource/vt323/latin-400.css';
-import './index.css';
 import App from './App';
 
 createRoot(document.getElementById('root')).render(

@@ -4,7 +4,7 @@ html {
     font-family: settings.$font-family-text;
     font-weight: settings.$font-weight-normal;
     line-height: 1.4;
-    color: settings.$color-dark;
+    color: var(--color-dark);
     font-size: settings.$base-size;
 
     @media (max-width: settings.$breakpoint) {
@@ -23,7 +23,7 @@ b {
 }
 
 a {
-    color: settings.$color-active;
+    color: var(--color-active);
     text-decoration: none;
 
     &:hover {
@@ -62,19 +62,19 @@ h4, h5, h6, .h4, .h5, .h6 {
 
 .color {
     &-active {
-        color: settings.$color-active;
+        color: var(--color-active);
     }
 
     &-secondary {
-        color: settings.$color-secondary;
+        color: var(--color-secondary);
     }
 
     &-dark {
-        color: settings.$color-dark;
+        color: var(--color-dark);
     }
 
     &-light {
-        color: settings.$color-light;
+        color: var(--color-light);
     }
 }
 

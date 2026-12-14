@@ -1,15 +1,50 @@
 @use '../../settings';
 
 .weaknesses {
-    gap: 0.5rem;
-    width: calc(100% - 3em);
-    margin: 0 1.5em;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45em;
+
+    .intro {
+        padding: 0;
+        font-size: 0.85em;
+        font-weight: 600;
+    }
+
+    .group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25em;
+
+        // seen from the pokemon: red is dangerous, green is safe, blue does not hurt at all
+        &-strong { --group-color: #ff7b72; }
+        &-weak { --group-color: #7ee787; }
+        &-none { --group-color: #79c0ff; }
+    }
+
+    .group-label {
+        display: flex;
+        align-items: center;
+        gap: 0.4em;
+        color: var(--group-color);
+        font-size: 0.8em;
+        font-weight: settings.$font-weight-bold;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+
+        &::before {
+            content: "";
+            width: 0.6em;
+            height: 0.6em;
+            border-radius: 50%;
+            background-color: currentColor;
+        }
+    }
 
     .types {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.25em 0.5em;
-        flex-grow: 1;
-        flex-direction: row;
+        gap: 0.3em 0.4em;
+        font-size: 0.9em;
     }
 }

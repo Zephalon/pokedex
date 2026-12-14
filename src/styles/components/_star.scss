@@ -15,7 +15,7 @@
 
     svg {
         margin-top: -0.05rem;
-        stroke: settings.$color-light;
+        stroke: var(--color-light);
         object-fit: contain;
         width: 100%;
         height: 100%;
@@ -28,7 +28,7 @@
 
     &.starred {
         svg {
-            fill: settings.$color-light;
+            fill: var(--color-light);
         }
     }
 

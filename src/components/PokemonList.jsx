@@ -1,26 +1,13 @@
-import { Component } from 'react';
-import Item from "./PokemonList/Item";
-import Empty from "./PokemonList/Empty";
+import Item from './PokemonList/Item';
 
-class PokemonList extends Component {
-    constructor(props) {
-        super(props);
-        this.state = {};
-    }
-
-    render() {
-        let { pokemon } = this.props;
-
-        return (
-            <div id="pokemon_list">
-                <ul className="container">
-                    { pokemon.length ? pokemon.map((monster) =>
-                        <Item key={monster.id} {...monster} default_pokemon={monster.pokemon} />
-                    ) : <Empty /> }
-                </ul>
-            </div>
-        )
-    }
+export default function PokemonList({ pokemon }) {
+  return (
+    <div id="pokemon_list">
+      <ul className="container">
+        {pokemon.length
+          ? pokemon.map(species => <Item key={species.id} species={species} />)
+          : <li className="pokemon-list-empty">Es wurde kein passendes Pokémon gefunden.</li>}
+      </ul>
+    </div>
+  );
 }
-
-export default PokemonList;

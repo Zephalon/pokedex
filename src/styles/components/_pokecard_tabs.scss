@@ -1,0 +1,105 @@
+@use '../settings';
+
+// Bottom of the card: a panel as high as its content, above a fixed tab bar
+#pokecard .pokecard-content {
+    position: relative;
+    z-index: 10;
+    width: var(--card_width);
+    display: flex;
+    // the tab bar comes first in the DOM, but sits at the card edge so it does not move with the panel height
+    flex-direction: column-reverse;
+    color: var(--color-light);
+
+    .tabs {
+        display: flex;
+        height: 3.75rem;
+        padding: 0 0.5em;
+        background-color: var(--color-black);
+
+        [role="tab"] {
+            @include settings.button-reset;
+            flex: 1 1 0;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.15em;
+            border-top: 0.2em solid transparent;
+            color: color-mix(in srgb, var(--color-light) 60%, transparent);
+            transition: color 0.2s ease-out, border-color 0.2s ease-out;
+
+            svg {
+                width: 1.5em;
+                height: 1.5em;
+                transition: transform 0.2s ease-out;
+            }
+
+            span {
+                font-size: 0.7em;
+                font-weight: settings.$font-weight-bold;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+            }
+
+            @media (hover: hover) {
+                &:hover {
+                    color: var(--color-light);
+                }
+            }
+
+            &[aria-selected="true"] {
+                color: var(--color-secondary);
+                border-color: currentColor;
+
+                svg {
+                    transform: scale(1.15);
+                }
+            }
+
+            &:focus-visible {
+                outline-offset: -0.2rem;
+            }
+        }
+    }
+
+    .track {
+        @include settings.zigzag(0.025);
+        display: flex;
+        align-items: flex-start;
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        // the height is set by Tabs.jsx to the selected panel
+        transition: height 0.3s ease-out;
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    .panel {
+        flex: 0 0 100%;
+        box-sizing: border-box;
+        max-height: 15rem;
+        padding: 1em 1.75em;
+        overflow-y: auto;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-light) transparent;
+    }
+
+    .panel-loading {
+        height: 5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+}

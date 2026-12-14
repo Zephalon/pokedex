@@ -5,14 +5,14 @@
 @use 'styles/components/_pokemon_list.scss';
 @use 'styles/components/_pokemon_list_item.scss';
 @use 'styles/components/_header.scss';
-@use 'styles/components/_pokemon_list_details.scss';
 @use 'styles/components/pokemon_details/_evolutions.scss';
 @use 'styles/components/pokemon_details/_evolutions_item.scss';
 @use 'styles/components/pokemon_details/_artwork.scss';
 @use 'styles/components/pokemon_details/_stats.scss';
-@use 'styles/components/pokemon_details/_text.scss';
+@use 'styles/components/pokemon_details/_info.scss';
 @use 'styles/components/_pokecard.scss';
 @use 'styles/components/_pokemon_title.scss';
+@use 'styles/components/_pokecard_tabs.scss';
 @use 'styles/components/_pokecard_navigation.scss';
 @use 'styles/components/_star.scss';
 @use 'styles/components/_shiny.scss';

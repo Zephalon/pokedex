@@ -4,7 +4,7 @@
     width: 100%;
 
     .top-bar {
-        background-color: settings.$color-dark;
+        background-color: var(--color-dark);
         padding: 0.5em 1em 0.5em 0;
         width: 100%;
         box-sizing: border-box;
@@ -24,38 +24,38 @@
         }
 
         .option {
+            @include settings.button-reset;
             height: 2rem;
             width: 2rem;
-            cursor: pointer;
 
             svg {
                 width: 100%;
                 height: 100%;
-                stroke: settings.$color-light;
+                stroke: var(--color-light);
                 transition: all 0.25s ease-in-out;
                 fill: transparent;
             }
 
             @media (hover: hover) {
                 &:hover {
-                    svg { stroke: settings.$color-active; }
+                    svg { stroke: var(--color-active); }
                 }
             }
 
             &.active {
-                svg { stroke: settings.$color-active; }
+                svg { stroke: var(--color-active); }
             }
         }
 
         .star {
             @media (hover: hover) {
                 &:hover {
-                    svg { fill: settings.$color-active; }
+                    svg { fill: var(--color-active); }
                 }
             }
 
             &.active {
-                svg { fill: settings.$color-active; }
+                svg { fill: var(--color-active); }
             }
         }
 
@@ -66,11 +66,12 @@
             flex-grow: 1;
         
             #title {
-                color: settings.$color-light;
+                color: var(--color-light);
                 font-size: 2.5em;
                 font-weight: bold;
                 text-transform: uppercase;
-                margin-left: 0.35em;
+                margin: 0 0 0 0.35em;
+                line-height: 1.4;
                 font-weight: 900;
             }
         }
@@ -83,16 +84,17 @@
         padding-right: 2rem;
 
         input {
+            appearance: none;
             width: 100%;
             background-color: transparent;
             border-radius: 0;
             border: none;
-            border-bottom: 1px solid settings.$color-light;
+            border-bottom: 1px solid var(--color-light);
             outline: none;
             padding: 0.25rem 0;
             background: transparent;
             margin-top: 0.5rem;
-            color: settings.$color-light;
+            color: var(--color-light);
             font-size: 1.5rem;
         }
 

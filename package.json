@@ -12,7 +12,7 @@
     "preview": "vite preview",
     "test": "vitest",
     "lint": "eslint .",
-    "deploy": "vite build && node deploy"
+    "deploy": "vite build && sh scripts/deploy.sh"
   },
   "dependencies": {
     "@fontsource/titillium-web": "^5.3.1",

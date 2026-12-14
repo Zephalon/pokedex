@@ -6,7 +6,6 @@
         height: 8em;
         margin: 0;
         position: relative;
-        scroll-snap-align: start;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -24,12 +23,12 @@
 
         &.active {
             .icon-background {
-                border-color: settings.$color-active;
+                border-color: var(--color-active);
             }
 
             .name span {
-                background-color: settings.$color-active;
-                color: settings.$color-light;
+                background-color: var(--color-active);
+                color: var(--color-light);
             }
         }
 
@@ -38,7 +37,7 @@
         }
 
         .trigger {
-            color: settings.$color-dark;
+            color: var(--color-dark);
             position: absolute;
             top: 0;
             right: 0;
@@ -53,7 +52,7 @@
             }
 
             span {
-                background-color: settings.$color-light;
+                background-color: var(--color-light);
                 padding: 0.15em 0.5em 0.2em 0.5em;
                 border-radius: 0.25em;
                 text-transform: uppercase;
@@ -83,7 +82,7 @@
                 z-index: 0;
                 border-radius: 1em;
                 box-sizing: border-box;
-                border: 0.25em solid settings.$color-dark;
+                border: 0.25em solid var(--color-dark);
                 transition: border-color 0.25s ease-in-out;
                 aspect-ratio: 1/1;
             }
@@ -91,7 +90,7 @@
 
         .name {
             text-align: center;
-            color: settings.$color-dark;
+            color: var(--color-dark);
             position: absolute;
             bottom: 0.25em;
             left: 0;
@@ -108,7 +107,7 @@
             }
 
             span {
-                background-color: settings.$color-light;
+                background-color: var(--color-light);
                 padding: 0.2em 0.5em 0.2em 0.5em;
                 border-radius: 0.25em;
                 //text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
