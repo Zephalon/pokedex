@@ -1,5 +1,6 @@
 @use '../../settings';
 
+// sprite, mosaic and artwork lie on top of each other, see Pokecard/Artwork.jsx
 .artwork {
     pointer-events: none;
     // out of the flow, so a large image cannot stretch the artwork window
@@ -8,27 +9,51 @@
     z-index: 1;
     box-sizing: border-box;
     padding: 0.4rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transform: scale(0.5);
-    transition: transform 0.5s ease-out;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
 
-    &.loaded {
-        transform: scale(1);
-    }
-
-    // placeholder or fallback: keep the pixel art crisp when scaled up
-    &.sprite img {
-        image-rendering: pixelated;
-        width: 100%;
-        height: 100%;
-    }
-
-    img {
+    img,
+    canvas {
+        grid-area: 1 / 1;
         object-fit: contain;
         max-width: 100%;
         max-height: 100%;
         filter: drop-shadow(0 0.4rem 0.5rem rgba(#000, 0.3));
     }
+
+    // sprite and mosaic: crisp pixels, as large as the window
+    .pixels {
+        image-rendering: pixelated;
+        width: 100%;
+        height: 100%;
+    }
+
+    // the sprite only pulses if the artwork takes a while
+    &.sprite img {
+        animation: artwork-wait 0.6s 0.4s ease-in-out infinite alternate;
+    }
+
+    &:not(.morph) canvas,
+    &.morph img {
+        opacity: 0;
+    }
+
+    &.done img {
+        animation: artwork-arrive 0.25s ease-out;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        img {
+            animation: none !important;
+        }
+    }
+}
+
+@keyframes artwork-wait {
+    to { opacity: 0.45; }
+}
+
+@keyframes artwork-arrive {
+    from { transform: scale(1.06); }
 }

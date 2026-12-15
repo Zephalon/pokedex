@@ -4,6 +4,7 @@ import requests
 from common import API, PUBLIC, SRC_DATA, download, get_json, localized_name, report_missing, save_cry, to_webp, write_json, missing
 from names import scrape_names
 from slim import slim_pokemon, slim_species
+from values import write_values
 
 # DAMAGE RELATIONS
 all_types = {}
@@ -67,6 +68,7 @@ species_list.sort(key=lambda species: species['id'])
 write_json(SRC_DATA / 'species.json', species_list)
 
 scrape_names()
+write_values()
 
 print(f'\n=== Done: {len(all_types)} types, {len(species_list)} species, {len(pokemon_list)} pokemon ===')
 report_missing()

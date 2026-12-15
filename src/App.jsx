@@ -7,7 +7,10 @@ import Pokedex from './components/Pokedex';
 import Pokecard from './components/Pokecard';
 import Quiz from './components/Quiz';
 import QuizStartButton from './components/Quiz/StartButton';
-import { closePokemon, getRequestedId, isQuizRequested, openPokemon, openQuiz } from './classes/route';
+import FavoritesExport from './components/Favorites/Export';
+import FavoritesImport from './components/Favorites/Import';
+import { closePokemon, getOverlay, getRequestedId, openOverlay, openPokemon } from './classes/route';
+import { readTransfer } from './classes/transfer';
 import { OPTION_COUNT } from './classes/quiz';
 import { EMPTY_FILTER, applyFilter, readFilter, writeFilter } from './classes/filter';
 import { species_list } from './classes/species';
@@ -20,7 +23,9 @@ function setItemTransitionName(id, name) {
 }
 
 export default function App() {
-  const [route, setRoute] = useState(() => ({ id: getRequestedId(), last_id: false, quiz: isQuizRequested() }));
+  const [route, setRoute] = useState(() => ({ id: getRequestedId(), last_id: false, overlay: getOverlay() }))
+  // favorites sent by a transfer link, waiting for a yes or no
+  const [incoming, setIncoming] = useState(readTransfer);
   const [filter, setFilter] = useState(readFilter);
   // the hash listener is registered once and reads the latest route from here
   const route_ref = useRef(route);
@@ -31,15 +36,15 @@ export default function App() {
 
   useEffect(() => {
     const navigate = () => {
-      const { id: previous_id, quiz: previous_quiz } = route_ref.current;
+      const { id: previous_id, overlay: previous_overlay } = route_ref.current;
       const requested_id = getRequestedId();
-      const quiz = isQuizRequested();
-      if (requested_id === previous_id && quiz === previous_quiz) return;
+      const overlay = getOverlay();
+      if (requested_id === previous_id && overlay === previous_overlay) return;
 
-      const update = () => setRoute({ id: requested_id, last_id: previous_id, quiz });
+      const update = () => setRoute({ id: requested_id, last_id: previous_id, overlay });
 
-      // animate only opening and closing a card from the list, not switching between cards or the quiz
-      if (!previous_id === !requested_id || quiz || previous_quiz || !document.startViewTransition) return update();
+      // animate only opening and closing a card from the list, not switching between cards or overlays
+      if (!previous_id === !requested_id || overlay || previous_overlay || !document.startViewTransition) return update();
 
       if (requested_id) setItemTransitionName(requested_id, 'pokecard');
 
@@ -78,14 +83,28 @@ export default function App() {
   // the quiz asks for the filtered pokemon, as long as there are enough of them to choose from
   const quiz_pool = result.pokemon.length >= OPTION_COUNT ? result.pokemon : species_list;
   const card_open = Boolean(route.id);
-  const overlay_open = card_open || route.quiz;
+  // "quiz/typen-duell": the overlay and the quiz picked in its menu
+  const [overlay, quiz_mode] = route.overlay?.split('/') ?? [];
+  const overlay_open = card_open || Boolean(route.overlay || incoming);
+
+  // after taking over the favorites, show them
+  const closeImport = useCallback((added) => {
+    setIncoming(null);
+    if (added) updateFilter({ starred: true });
+  }, [updateFilter]);
+  const openQuiz = useCallback(() => openOverlay('quiz'), []);
+  const openTransfer = useCallback(() => openOverlay('favoriten'), []);
 
   return (
     <div className="app">
       <Header filter={filter} onFilter={updateFilter} onRandom={openRandom} inert={overlay_open} />
-      {card_open && <Pokecard id={route.id} last_id={route.last_id} close={closePokemon} random={openRandom} />}
-      {route.quiz && <Quiz pool={quiz_pool} close={closePokemon} />}
-      <Pokedex filter={filter} result={result} onReset={resetFilter} inert={overlay_open} />
+      {/* one overlay at a time: the question about incoming favorites comes first */}
+      {incoming ? <FavoritesImport ids={incoming} close={closeImport} /> : <>
+        {card_open && <Pokecard id={route.id} last_id={route.last_id} close={closePokemon} random={openRandom} />}
+        {overlay === 'quiz' && <Quiz mode={quiz_mode} pool={quiz_pool} close={closePokemon} />}
+        {overlay === 'favoriten' && <FavoritesExport close={closePokemon} />}
+      </>}
+      <Pokedex filter={filter} result={result} onReset={resetFilter} onTransfer={openTransfer} inert={overlay_open} />
       <QuizStartButton onClick={openQuiz} inert={overlay_open} />
     </div>
   );

@@ -1,10 +1,7 @@
 import Chip from './Chip';
 import type_lookup from '../../data/all_types.json';
-import { GENERATIONS, species_list } from '../../classes/species';
+import { GENERATIONS, TYPES } from '../../classes/species';
 import { countFilters, toggle } from '../../classes/filter';
-
-// only the types that pokemon actually have, in the order they first appear in the dex
-const TYPES = [...new Set(species_list.flatMap(species => species.types))];
 
 export default function FilterPanel({ open, filter, onFilter }) {
   const filter_count = countFilters(filter) - (filter.starred ? 1 : 0);

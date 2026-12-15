@@ -1,4 +1,4 @@
-// The url hash holds the slug of the open card, or "quiz"
+// The url hash holds the slug of the open card or the name of an overlay
 import { getSpeciesBySlug } from './species';
 
 export function openPokemon(slug) {
@@ -9,15 +9,19 @@ export function getRequestedId() {
     return getSpeciesBySlug(window.location.hash.substring(1))?.id ?? false;
 }
 
-const QUIZ = 'quiz';
+// overlays without a pokemon of their own; a quiz adds its name: "quiz/typen-duell"
+const OVERLAYS = ['quiz', 'favoriten'];
 
-export function openQuiz() {
-    window.location.hash = '#' + QUIZ;
+export function openOverlay(name) {
+    window.location.hash = '#' + name;
 }
 
-export const isQuizRequested = () => window.location.hash.substring(1) === QUIZ;
+export function getOverlay() {
+    const name = window.location.hash.substring(1);
+    return OVERLAYS.includes(name.split('/')[0]) ? name : null;
+}
 
-// closes the card or the quiz
+// closes the card or the overlay
 export function closePokemon() {
     // replace instead of push, so "back" does not reopen the card
     window.history.replaceState(null, '', window.location.pathname + window.location.search);

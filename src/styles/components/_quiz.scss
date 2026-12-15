@@ -2,6 +2,16 @@
 
 $color-correct: #2da44e;
 
+// options and menu entries: paper with a pressable lower edge
+@mixin paper-button {
+    border-radius: 0.5rem;
+    color: var(--color-dark);
+    background-color: color-mix(in srgb, #fffaf0 92%, transparent);
+    box-shadow: 0 0 0 1px rgba(#000, 0.35), inset 0 -0.2rem 0 color-mix(in srgb, var(--color-dark) 18%, transparent);
+    font-family: settings.$font-family-headline;
+    font-weight: 600;
+}
+
 // floating entry above the list
 .quiz-start {
     @include settings.button-reset;
@@ -41,16 +51,16 @@ $color-correct: #2da44e;
         background: settings.$stripes, linear-gradient(135deg, #5b6470, #2c313a);
     }
 
-    .artwork img {
+    .artwork :is(img, canvas) {
         transition: filter 0.4s ease-out;
     }
 
     // the silhouette
-    &.guessing .artwork img {
+    &.quiz-who.guessing .artwork :is(img, canvas) {
         filter: brightness(0) opacity(0.85);
     }
 
-    // four names in the place of the text box
+    // the options in the place of the text box
     .quiz-options {
         flex: none;
         height: 14.5rem;
@@ -60,15 +70,15 @@ $color-correct: #2da44e;
 
         button {
             @include settings.button-reset;
+            @include paper-button;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.1em;
             padding: 0 0.5em;
-            border-radius: 0.5rem;
             overflow-wrap: anywhere;
-            color: var(--color-dark);
-            background-color: color-mix(in srgb, #fffaf0 92%, transparent);
-            box-shadow: 0 0 0 1px rgba(#000, 0.35), inset 0 -0.2rem 0 color-mix(in srgb, var(--color-dark) 18%, transparent);
-            font-family: settings.$font-family-headline;
             font-size: 1.4rem;
-            font-weight: 600;
             line-height: 1.15;
             transition: transform 0.15s ease-out, background-color 0.2s ease-out, opacity 0.2s ease-out;
 
@@ -87,16 +97,23 @@ $color-correct: #2da44e;
             }
 
             // not only color tells right from wrong
-            &.correct::before {
+            &.correct .name::before {
                 content: '✓ ';
             }
 
-            &.wrong::before {
+            &.wrong .name::before {
                 content: '✕ ';
             }
 
             &.rest {
                 opacity: 0.55;
+            }
+
+            // what the answer reveals: a multiplier, a weight …
+            .value {
+                font-family: settings.$font-family-text;
+                font-size: 0.8em;
+                font-weight: settings.$font-weight-bold;
             }
 
             @media (hover: hover) {
@@ -106,6 +123,250 @@ $color-correct: #2da44e;
             }
         }
     }
+
+    // attacks in the colors of their types: the answer is marked by a frame, the colors stay
+    &.quiz-types .quiz-options button {
+        // lightened: the dark types keep the text readable
+        --option-background: color-mix(in srgb, var(--option-color) 70%, #fff);
+        background-color: var(--option-background);
+
+        &.correct,
+        &.wrong {
+            color: var(--color-dark);
+            background-color: var(--option-background);
+        }
+
+        &.correct {
+            outline: 0.3rem solid $color-correct;
+        }
+
+        &.wrong {
+            outline: 0.3rem solid var(--color-active);
+        }
+    }
+
+    // the rarer question stands out, so nobody answers the usual one by habit
+    &.question-none.guessing .card-strip {
+        color: #fff;
+        background: var(--color-dark);
+        font-style: normal;
+    }
+
+    // two pokemon side by side, each above its name
+    .quiz-pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        height: 100%;
+
+        > div {
+            position: relative;
+        }
+
+        > div + div {
+            box-shadow: -1px 0 0 rgba(#000, 0.25);
+        }
+    }
+
+    &.quiz-compare .quiz-options {
+        height: 6.5rem;
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    // the menu: one large button per quiz
+    .quiz-modes {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+        }
+    }
+
+    .quiz-mode {
+        @include settings.button-reset;
+        @include paper-button;
+        flex: 1;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-content: center;
+        column-gap: 1rem;
+        padding: 0 1rem;
+        text-align: left;
+        font-family: settings.$font-family-text;
+        font-weight: 600;
+        line-height: 1.25;
+        transition: transform 0.15s ease-out;
+
+        .glyph {
+            grid-row: span 3;
+            align-self: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 4.25rem;
+            height: 4.25rem;
+            border-radius: 50%;
+            color: #fff;
+            background: linear-gradient(135deg, var(--mode-color), color-mix(in srgb, var(--mode-color) 65%, #000));
+            box-shadow: 0 0 0 1px rgba(#000, 0.35), inset 0 0 0 0.2rem rgba(#fff, 0.35);
+            font-family: settings.$font-family-headline;
+            font-size: 1.9rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .title {
+            font-family: settings.$font-family-headline;
+            font-size: 1.5rem;
+        }
+
+        .record {
+            margin-top: 0.2em;
+            font-size: 0.8rem;
+            font-style: italic;
+            opacity: 0.75;
+        }
+
+        &.wer-ist-das { --mode-color: #{settings.$color-active}; }
+        &.wer-hat-mehr { --mode-color: #{$color-correct}; }
+        &.typen-duell { --mode-color: var(--type-dragon); }
+
+        @media (hover: hover) {
+            &:hover {
+                transform: translateY(-0.15rem);
+            }
+        }
+    }
+
+    // one step per question, between head and picture window
+    .quiz-progress {
+        flex: none;
+        display: flex;
+        gap: 0.3rem;
+        margin: 0;
+        padding: 0 0.25rem;
+        list-style: none;
+
+        li {
+            flex: 1;
+            height: 0.55rem;
+            border-radius: 1rem;
+            background-color: rgba(#fff, 0.3);
+            box-shadow: 0 0 0 1px rgba(#000, 0.35);
+            transition: background-color 0.2s ease-out;
+
+            &.current {
+                background-color: #fff;
+            }
+
+            &.correct {
+                background-color: $color-correct;
+            }
+
+            &.wrong {
+                background-color: var(--color-active);
+            }
+        }
+    }
+
+    // the end of a run: stars, score and verdict in the picture window
+    &.quiz-result .card-art {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        padding: 1rem;
+        color: var(--color-dark);
+        text-align: center;
+
+        p {
+            margin: 0;
+        }
+
+        .stars {
+            display: flex;
+            gap: 0.25rem;
+            font-size: 4.5rem;
+            line-height: 1;
+
+            span {
+                color: rgba(#000, 0.18);
+            }
+
+            // earned stars pop in one after the other
+            .earned {
+                color: #f2c230;
+                text-shadow: 0 0 0.05em #8a6500, 0 0.05em 0.15em rgba(#000, 0.35);
+                animation: star-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+
+                @for $i from 2 through 3 {
+                    &:nth-child(#{$i}) {
+                        animation-delay: #{($i - 1) * 0.25}s;
+                    }
+                }
+
+                @media (prefers-reduced-motion: reduce) {
+                    animation: none;
+                }
+            }
+        }
+
+        .score {
+            font-family: settings.$font-family-headline;
+            font-size: 1.6rem;
+            font-weight: 600;
+
+            strong {
+                font-size: 2.2em;
+                font-weight: 700;
+            }
+        }
+
+        .verdict {
+            font-size: 1.2rem;
+            font-weight: settings.$font-weight-bold;
+        }
+
+        // the steps grow into round marks with a sign: not only color tells right from wrong
+        .quiz-progress {
+            gap: 0.35rem;
+            margin-top: 0.5rem;
+
+            li {
+                flex: none;
+                width: 1.6rem;
+                height: 1.6rem;
+                color: #fff;
+                font-size: 0.9rem;
+                font-weight: settings.$font-weight-bold;
+                line-height: 1.6rem;
+            }
+
+            .correct::before {
+                content: '✓';
+            }
+
+            .wrong::before {
+                content: '✕';
+            }
+        }
+    }
+
+    // loading or unavailable: on paper, like the text box of a card
+    &.quiz-notice .card-art {
+        padding: 1rem;
+        color: var(--color-dark);
+        background: color-mix(in srgb, #fffaf0 90%, transparent);
+    }
 }
 
 // "Karte ansehen" and "Weiter" appear with the answer, the close button keeps its place
@@ -114,7 +375,9 @@ $color-correct: #2da44e;
     .next {
         max-width: 12em;
 
-        &:disabled {
+        // span: a placeholder that keeps the close button centered
+        &:disabled,
+        &:is(span) {
             visibility: hidden;
         }
     }
@@ -123,5 +386,12 @@ $color-correct: #2da44e;
         justify-content: center;
         color: var(--color-dark);
         background-color: var(--color-secondary);
+    }
+}
+
+@keyframes star-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.3) rotate(-30deg);
     }
 }

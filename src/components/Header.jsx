@@ -8,11 +8,12 @@ import DiceIcon from '../svg/dice.svg?react';
 import StarIcon from '../svg/star.svg?react';
 import FilterIcon from '../svg/filter.svg?react';
 import { countFilters } from '../classes/filter';
+import { getStarredIds } from '../classes/pokemonData';
 import { usePokemonData } from '../hooks/usePokemonData';
 
 export default function Header({ filter, onFilter, onRandom, inert }) {
   const [filter_open, setFilterOpen] = useState(false);
-  const starred_count = usePokemonData().filter(entry => entry?.starred).length;
+  const starred_count = getStarredIds(usePokemonData()).length;
   const filter_count = countFilters(filter) - (filter.starred ? 1 : 0);
 
   return (

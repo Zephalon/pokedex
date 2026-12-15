@@ -83,4 +83,8 @@
         color: var(--color-light);
         background-color: var(--color-active);
     }
+
+    &.only-close {
+        justify-content: center;
+    }
 }

@@ -13,7 +13,7 @@ function groupByGeneration(pokemon) {
   return [...sections];
 }
 
-export default function Pokedex({ filter, result, onReset, inert }) {
+export default function Pokedex({ filter, result, onReset, onTransfer, inert }) {
   const { pokemon, fuzzy } = result;
   const sections = useMemo(() => groupByGeneration(pokemon), [pokemon]);
 
@@ -25,7 +25,10 @@ export default function Pokedex({ filter, result, onReset, inert }) {
         {isFiltered(filter) && (
           <p className="list-status container" role="status">
             {pokemon.length
-              ? <>{fuzzy ? `Nichts gefunden. Meinst du ${pokemon.length > 1 ? 'eins davon' : 'dieses'}?` : `${pokemon.length} Pokémon gefunden.`} {reset}</>
+              ? <>
+                  {fuzzy ? `Nichts gefunden. Meinst du ${pokemon.length > 1 ? 'eins davon' : 'dieses'}?` : `${pokemon.length} Pokémon gefunden.`} {reset}
+                  {filter.starred && <> · <button type="button" className="reset" onClick={onTransfer}>Auf anderes Gerät übertragen</button></>}
+                </>
               : <>Es wurde kein passendes Pokémon gefunden. {reset}</>}
           </p>
         )}

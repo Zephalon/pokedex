@@ -6,6 +6,9 @@ const by_slug = new Map(species_list.map(species => [species.slug, species]));
 
 export { species_list };
 
+// only the types that pokemon actually have, in the order they first appear in the dex
+export const TYPES = [...new Set(species_list.flatMap(species => species.types))];
+
 export const getSpecies = (id) => by_id.get(id);
 export const getSpeciesBySlug = (slug) => by_slug.get(slug);
 

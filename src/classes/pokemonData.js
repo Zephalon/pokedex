@@ -26,14 +26,20 @@ export function isStarred(id) {
     return Boolean(getPokemonData()[id]?.starred);
 }
 
-export function setStarred(id, starred) {
+export const getStarredIds = (data = getPokemonData()) => data.flatMap((entry, id) => entry?.starred ? [id] : []);
+
+function updateStarred(ids, starred) {
     // a new array, so subscribers see a changed snapshot
     const data = getPokemonData().slice();
-    data[id] = { ...data[id], starred };
+    ids.forEach(id => data[id] = { ...data[id], starred });
     cache = data;
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     notify();
 }
+
+export const setStarred = (id, starred) => updateStarred([id], starred);
+
+export const addStarred = (ids) => updateStarred(ids, true);
 
 // pick up changes made in other tabs
 window.addEventListener('storage', (event) => {

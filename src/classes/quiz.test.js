@@ -1,4 +1,4 @@
-import { OPTION_COUNT, createRound, rememberAnswer, shuffle } from './quiz';
+import { OPTION_COUNT, QUESTION_COUNT, createRound, rateScore, rememberAnswer, shuffle } from './quiz';
 import { species_list } from './species';
 
 const pool = species_list.slice(0, 20);
@@ -28,4 +28,9 @@ test('the list of recent answers never blocks the whole pool', () => {
     let recent = [];
     for (let id = 1; id <= 30; id++) recent = rememberAnswer(recent, id, 4);
     expect(recent).toEqual([28, 29, 30]);
+});
+
+test('every score of a run is rated, with at least one star', () => {
+    for (let score = 0; score <= QUESTION_COUNT; score++) expect(rateScore(score).stars).toBeGreaterThanOrEqual(1);
+    expect(rateScore(QUESTION_COUNT)).toMatchObject({ stars: 3, text: 'Perfekt! Alles richtig!' });
 });

@@ -29,7 +29,10 @@
         scrollbar-width: thin;
         scrollbar-color: color-mix(in srgb, var(--color-dark) 50%, transparent) transparent;
     }
+}
 
+// loading and failure state, of a panel or of a whole card
+#pokecard {
     .panel-loading {
         height: 100%;
         display: flex;

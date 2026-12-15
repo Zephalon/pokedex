@@ -3,6 +3,7 @@ import { getSpecies, neighbourId } from '../../classes/species';
 import { preloadArtwork, spriteUrl } from '../../classes/assets';
 import { openPokemon } from '../../classes/route';
 import DiceIcon from '../../svg/dice.svg?react';
+import CloseButton from '../CloseButton';
 
 function NavButton({ species, direction, label }) {
     return (
@@ -44,7 +45,7 @@ export default function Navigation({ species, close, escape, random }) {
             <NavButton species={prev} direction="prev" label="Vorheriges Pokémon" />
             <div className="center">
                 <button type="button" className="dice" aria-label="Zufälliges Pokémon" onClick={random}><DiceIcon /></button>
-                <button type="button" className="close" aria-label="Schließen" onClick={close}><span aria-hidden="true">✕</span></button>
+                <CloseButton onClick={close} />
             </div>
             <NavButton species={next} direction="next" label="Nächstes Pokémon" />
         </nav>
