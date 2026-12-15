@@ -46,7 +46,7 @@ test('offers the quizzes and opens the chosen one', async () => {
   await act(async () => render(<App />));
 
   const menu = screen.getByRole('dialog', { name: 'Quiz' });
-  expect(within(menu).getAllByRole('listitem').map(item => item.querySelector('.title').textContent)).toEqual(['Wer ist das?', 'Wer hat mehr?', 'Typen-Duell']);
+  expect(within(menu).getAllByRole('listitem').map(item => item.querySelector('.title').textContent)).toEqual(['Wer ist das?', 'Welcher Typ?', 'Wer hat mehr?', 'Typen-Duell']);
 
   await act(async () => {
     fireEvent.click(within(menu).getByRole('button', { name: /Typen-Duell/ }));
@@ -96,6 +96,11 @@ test('ends a run of "Wer ist das?" with its result and starts the next one', asy
 
   fireEvent.click(screen.getByRole('button', { name: 'Nochmal spielen' }));
   expect(within(screen.getByRole('dialog')).getByLabelText('Frage 1 von 10')).toBeInTheDocument();
+});
+
+test('plays a round of "Welcher Typ?"', async () => {
+  const quiz = await playRound('welcher-typ', 'Welcher Typ?', 4);
+  expect(within(quiz).getByRole('status')).toHaveTextContent(/ hat den Typ .+\./);
 });
 
 test('plays a round of "Typen-Duell" and shows how hard every attack hits', async () => {

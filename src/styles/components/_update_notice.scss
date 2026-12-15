@@ -1,0 +1,59 @@
+@use '../settings';
+
+// floating above the quiz button, so neither covers the other
+.update-notice {
+    position: absolute;
+    z-index: 3;
+    left: 1rem;
+    right: 1rem;
+    bottom: 5.25rem;
+    max-width: 26rem;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.5rem 0.5rem 1rem;
+    border-radius: 2em;
+    color: var(--color-dark);
+    background-color: var(--color-light);
+    box-shadow: var(--shadow);
+    animation: update-notice-in 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+
+    p {
+        flex: 1;
+        margin: 0;
+        font-family: settings.$font-family-headline;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    button {
+        @include settings.button-reset;
+        flex: none;
+        height: 2.5rem;
+        border-radius: 2em;
+        font-family: settings.$font-family-headline;
+        font-weight: 600;
+    }
+
+    .reload {
+        padding: 0 1em;
+        background-color: var(--color-secondary);
+    }
+
+    .later {
+        width: 2.5rem;
+        opacity: 0.6;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+@keyframes update-notice-in {
+    from {
+        opacity: 0;
+        transform: translateY(1.5rem);
+    }
+}

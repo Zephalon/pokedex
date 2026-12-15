@@ -109,6 +109,18 @@ $color-correct: #2da44e;
                 opacity: 0.55;
             }
 
+            .name:has(.type-icon) {
+                display: flex;
+                align-items: center;
+                gap: 0.3em;
+            }
+
+            .type-icon {
+                flex: none;
+                width: 1.2em;
+                height: 1.2em;
+            }
+
             // what the answer reveals: a multiplier, a weight …
             .value {
                 font-family: settings.$font-family-text;
@@ -223,6 +235,11 @@ $color-correct: #2da44e;
             white-space: nowrap;
         }
 
+        .glyph .type-icon {
+            width: 1.4em;
+            height: 1.4em;
+        }
+
         .title {
             font-family: settings.$font-family-headline;
             font-size: 1.5rem;
@@ -236,6 +253,7 @@ $color-correct: #2da44e;
         }
 
         &.wer-ist-das { --mode-color: #{settings.$color-active}; }
+        &.welcher-typ { --mode-color: var(--type-fire); }
         &.wer-hat-mehr { --mode-color: #{$color-correct}; }
         &.typen-duell { --mode-color: var(--type-dragon); }
 

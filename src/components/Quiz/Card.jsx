@@ -14,7 +14,8 @@ export default function QuizCard(props) {
 // game: the state of useQuizGame; card: the pokemon "Karte ansehen" leads to
 // background: class of the colored face, the neutral one shows without it
 // optionValue(option): what the answer adds to an option; optionProps(option): more props for its button
-function QuizRound({ mode, game, close, className = '', heading, background, strip, card, optionValue, optionProps, children }) {
+// optionIcon(option): an icon in front of its name
+function QuizRound({ mode, game, close, className = '', heading, background, strip, card, optionValue, optionProps, optionIcon, children }) {
     const { round, choice, answered, results, number, last, choose, next } = game;
     const { title } = getQuizMode(mode);
     const options = useRef(null);
@@ -74,7 +75,7 @@ function QuizRound({ mode, game, close, className = '', heading, background, str
                 {round.options.map(option => (
                     <button key={option.id} type="button" className={optionClass(option.id)} aria-disabled={answered}
                         onClick={() => choose(option.id)} {...optionProps?.(option)}>
-                        <span className="name">{option.name}</span>
+                        <span className="name">{optionIcon?.(option)}{option.name}</span>
                         {answered && optionValue && <span className="value">{optionValue(option)}</span>}
                     </button>
                 ))}

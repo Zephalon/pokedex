@@ -19,7 +19,7 @@ function Item({ species }) {
       onPointerEnter={preload} onFocus={preload} onPointerMove={tilt} onPointerLeave={resetTilt}>
       <Star id={id} focusable={false} />
       <div className="icon"><img src={spriteUrl(slug)} alt="" loading="lazy" decoding="async" width="96" height="96" /></div>
-      <PokemonTitle id={id} name={name} types={types} show_id />
+      <PokemonTitle id={id} name={name} types={types} show_id compact />
       <div className="shiny"></div>
     </li>
   );

@@ -1,5 +1,6 @@
 import QuizMenu from './Quiz/Menu';
 import WhoIsThat from './Quiz/WhoIsThat';
+import TypeGuess from './Quiz/TypeGuess';
 import Compare from './Quiz/Compare';
 import TypeDuel from './Quiz/TypeDuel';
 import { openOverlay } from '../classes/route';
@@ -7,6 +8,7 @@ import { openOverlay } from '../classes/route';
 // by the ids of QUIZ_MODES
 const GAMES = {
     'wer-ist-das': WhoIsThat,
+    'welcher-typ': TypeGuess,
     'wer-hat-mehr': Compare,
     'typen-duell': TypeDuel
 };

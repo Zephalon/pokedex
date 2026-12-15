@@ -220,3 +220,14 @@
     text-decoration: underline;
     text-underline-offset: 0.2em;
 }
+
+.chip-type {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+
+    .type-icon {
+        width: 1.15em;
+        height: 1.15em;
+    }
+}

@@ -7,6 +7,7 @@ import Pokedex from './components/Pokedex';
 import Pokecard from './components/Pokecard';
 import Quiz from './components/Quiz';
 import QuizStartButton from './components/Quiz/StartButton';
+import UpdateNotice from './components/UpdateNotice';
 import FavoritesExport from './components/Favorites/Export';
 import FavoritesImport from './components/Favorites/Import';
 import { closePokemon, getOverlay, getRequestedId, openOverlay, openPokemon } from './classes/route';
@@ -106,6 +107,7 @@ export default function App() {
       </>}
       <Pokedex filter={filter} result={result} onReset={resetFilter} onTransfer={openTransfer} inert={overlay_open} />
       <QuizStartButton onClick={openQuiz} inert={overlay_open} />
+      <UpdateNotice inert={overlay_open} />
     </div>
   );
 }

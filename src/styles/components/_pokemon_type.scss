@@ -26,6 +26,35 @@
     .name {
         padding: 0 0.5em;
         flex-grow: 1;
+        gap: 0.3em;
+    }
+
+    .type-icon {
+        flex: none;
+        width: 1.3em;
+        height: 1.3em;
+    }
+
+    // only the icon, in a round badge: the name stays for screen readers
+    &.compact {
+        min-width: 0;
+        width: 1.9em;
+        height: 1.9em;
+        border-radius: 50%;
+
+        .name {
+            padding: 0;
+            font-size: 1em;
+        }
+
+        .type-icon {
+            width: 1.2em;
+            height: 1.2em;
+        }
+
+        span {
+            @include settings.visually-hidden;
+        }
     }
 
     .tag {
@@ -37,7 +66,7 @@
     }
 
     @each $color-key, $color-value in settings.$type_colors {
-        &[title="#{$color-key}"] {
+        &[data-type="#{$color-key}"] {
             background-color: #{$color-value};
             border-color: settings.shade($color-value, 50%);
             color: settings.shade($color-value, 50%);
@@ -49,7 +78,7 @@
     }
 
     @each $color-key in settings.$type_dark_colors {
-        &[title="#{$color-key}"] {
+        &[data-type="#{$color-key}"] {
             //color: var(--color-light);
         }
     }

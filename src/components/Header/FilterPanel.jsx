@@ -1,4 +1,5 @@
 import Chip from './Chip';
+import TypeIcon from '../TypeIcon';
 import type_lookup from '../../data/all_types.json';
 import { GENERATIONS, TYPES } from '../../classes/species';
 import { countFilters, toggle } from '../../classes/filter';
@@ -15,7 +16,7 @@ export default function FilterPanel({ open, filter, onFilter }) {
             {TYPES.map(type => (
               <Chip key={type} className="chip-type" style={{ '--chip-color': `var(--type-${type})` }}
                 active={filter.types.includes(type)} onClick={() => onFilter({ types: toggle(filter.types, type) })}>
-                {type_lookup[type].name}
+                <TypeIcon type={type} />{type_lookup[type].name}
               </Chip>
             ))}
           </div>

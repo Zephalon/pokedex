@@ -1,6 +1,7 @@
 import Artwork from '../Pokecard/Artwork';
 import Type from '../PokemonType';
 import QuizCard from './Card';
+import type_options from './typeOptions';
 import useQuizGame from '../../hooks/useQuizGame';
 import { formatMultiplier } from '../../classes/getMultipliers';
 import { typeClass } from '../../classes/species';
@@ -17,7 +18,7 @@ export default function TypeDuel({ mode, pool, close }) {
 
     return (
         <QuizCard mode={mode} game={game} close={close} className={'quiz-types question-' + question.id} heading={subject.name} background={typeClass(subject)}
-            strip={strip} card={subject} optionProps={option => ({ style: { '--option-color': `var(--type-${option.id})` } })}
+            strip={strip} card={subject} {...type_options}
             // the answer explains itself: how hard every attack would have hit
             optionValue={option => formatMultiplier(option.multiplier)}>
             <Artwork key={subject.id} id={subject.id} slug={subject.slug} name={subject.name} />

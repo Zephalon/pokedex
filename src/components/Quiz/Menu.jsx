@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import QuizSheet from './Sheet';
+import TypeIcon from '../TypeIcon';
 import { QUIZ_MODES, formatScore, readRecord } from '../../classes/quiz';
 
 // The choice of quizzes, each with the record reached in it
@@ -22,13 +23,13 @@ export default function QuizMenu({ open, close }) {
         <QuizSheet label="Quiz" title="Quiz" className="quiz-menu" close={close}>
             <p className="card-strip">Welches Quiz möchtest du spielen?</p>
             <ul className="quiz-modes">
-                {QUIZ_MODES.map(({ id, title, description, glyph }) => {
+                {QUIZ_MODES.map(({ id, title, description, glyph, icon }) => {
                     const record = readRecord(id);
 
                     return (
                         <li key={id}>
                             <button type="button" className={'quiz-mode ' + id} onClick={() => open(id)}>
-                                <span className="glyph" aria-hidden="true">{glyph}</span>
+                                <span className="glyph" aria-hidden="true">{icon ? <TypeIcon type={icon} /> : glyph}</span>
                                 <span className="title">{title}</span>
                                 <span className="description">{description}</span>
                                 <span className="record">{record ? `Rekord: ${formatScore(record)}` : 'Noch nicht gespielt'}</span>

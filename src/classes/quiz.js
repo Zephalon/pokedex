@@ -6,9 +6,10 @@ export const QUESTION_COUNT = 10;
 const RECENT_COUNT = QUESTION_COUNT;
 const RECORD_KEY = 'pokemon-quiz-best';
 
-// in the order of the menu, from easy to hard
+// in the order of the menu, from easy to hard; the round mark shows a glyph or the icon of a type
 export const QUIZ_MODES = [
     { id: 'wer-ist-das', title: 'Wer ist das?', description: 'Erkenne das Pokémon an seinem Schatten.', glyph: '?' },
+    { id: 'welcher-typ', title: 'Welcher Typ?', description: 'Feuer, Wasser oder Pflanze? Finde den Typ.', icon: 'fire' },
     { id: 'wer-hat-mehr', title: 'Wer hat mehr?', description: 'Schätze, wer schwerer, größer oder stärker ist.', glyph: '↑↓' },
     { id: 'typen-duell', title: 'Typen-Duell', description: 'Welche Attacke trifft hart, welche gar nicht?', glyph: '×2' }
 ];
