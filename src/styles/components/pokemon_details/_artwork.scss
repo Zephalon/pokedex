@@ -7,6 +7,9 @@
     position: absolute;
     inset: 0;
     z-index: 1;
+    // a permanent compositing layer: the sprite pulse, the mosaic canvas and the arrival zoom
+    // add and remove layers, and Safari then blends the holo foil above against black for a frame
+    will-change: transform;
     box-sizing: border-box;
     padding: 0.4rem;
     display: grid;
